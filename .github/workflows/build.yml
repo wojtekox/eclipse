@@ -14,3 +14,10 @@ jobs:
         with:
           name: eclipse-jar
           path: build/libs/
+      - name: signatures
+        run: |
+          jar=$(find . $HOME/.gradle -name 'minecraft*.jar' | while read f; do unzip -l "$f" 2>/dev/null | grep -q 'net/minecraft/client/renderer/SkyRenderer.class' && echo "$f" && break; done | head -1)
+          echo "@@SKY"; javap -p -classpath "$jar" net.minecraft.client.renderer.SkyRenderer | grep '('
+          echo "@@TYPE"; javap -p -classpath "$jar" net.minecraft.client.renderer.rendertype.RenderType | grep -E ' create|draw'
+          echo "@@SETUP"; javap -p -classpath "$jar" net.minecraft.client.renderer.rendertype.RenderSetup net.minecraft.client.renderer.rendertype.RenderSetup\$RenderSetupBuilder | grep -E 'builder|create'
+          echo "@@PIPE"; javap -p -classpath "$jar" net.minecraft.client.renderer.RenderPipelines | grep -E 'SNIPPET|SUNRISE|register'
