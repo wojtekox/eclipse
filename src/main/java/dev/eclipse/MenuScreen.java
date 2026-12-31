@@ -41,7 +41,7 @@ public class MenuScreen extends Screen {
 	}
 
 	private int rows() {
-		return category == Module.Category.SETTINGS ? Settings.values().length : modules().size();
+		return category == Module.Category.SETTINGS ? Settings.values().length + 1 : modules().size();
 	}
 
 	@Override
@@ -94,6 +94,9 @@ public class MenuScreen extends Screen {
 				Draw.text(g, "< " + s.value() + " >", cardX + cardW - 9 - Draw.width("< " + s.value() + " >"), y + 10, accent);
 				y += ROW;
 			}
+			card(g, mouseX, mouseY, cardX, y, cardW);
+			Draw.text(g, "Profile i własny kolor", cardX + 9, y + 10, TEXT);
+			Draw.text(g, ">", cardX + cardW - 14, y + 10, accent);
 		} else {
 			for (Module m : modules()) {
 				card(g, mouseX, mouseY, cardX, y, cardW);
@@ -156,7 +159,8 @@ public class MenuScreen extends Screen {
 		int index = (int) ((my - (py + 30) + scroll) / ROW);
 		if (index < 0 || index >= rows()) return false;
 		if (category == Module.Category.SETTINGS) {
-			Settings.values()[index].next();
+			if (index < Settings.values().length) Settings.values()[index].next();
+			else minecraft.setScreen(new ProfilesScreen(this));
 		} else {
 			Module m = modules().get(index);
 			m.enabled = !m.enabled;

@@ -180,6 +180,8 @@ public final class Hud {
 				if (out.isEmpty()) out.add("Brak efektów");
 				yield out;
 			}
+			case REACH -> List.of("Zasięg: " + (Combat.reach < 0 ? "-" : String.format("%.2f", Combat.reach)));
+			case COMBO -> List.of("Combo: " + Combat.combo);
 			case TOTEMS -> List.of("Totemy: " + count(player, false));
 			case ARROWS -> List.of("Strzały: " + count(player, true));
 			case SERVER -> List.of(mc.getCurrentServer() == null ? "Singleplayer" : mc.getCurrentServer().ip);

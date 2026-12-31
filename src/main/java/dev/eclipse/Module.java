@@ -24,6 +24,9 @@ public enum Module {
 	SESSION(Category.HUD, "Czas gry", "Ile trwa ta sesja", false, 90, 52),
 	MEMORY(Category.HUD, "Pamięć RAM", "Zużycie pamięci przez grę", false, 90, 100),
 
+	REACH(Category.HUD, "Zasięg", "Odległość ostatniego ciosu", false, 90, 116),
+	COMBO(Category.HUD, "Combo", "Ciosy z rzędu bez otrzymania obrażeń", false, 90, 132),
+
 	// Visuals
 	ZOOM(Category.VISUAL, "Zoom", "Przytrzymaj C", true),
 	SMOOTH_ZOOM(Category.VISUAL, "Płynny zoom", "Animacja przybliżania", true),

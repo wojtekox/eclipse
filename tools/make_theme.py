@@ -109,3 +109,79 @@ os.makedirs(fontdir, exist_ok=True)
 with open(fontdir + "default.json", "w") as f:
     json.dump({"providers": [{"type": "ttf", "file": "eclipse:poppins.ttf", "size": 8.5,
                               "oversample": 4.0, "shift": [0, 0.5]}]}, f)
+
+# tooltips
+panel("tooltip/background", 100, 100, (16, 13, 28, 240), (16, 13, 28, 240), 5, 12)
+panel("tooltip/frame", 100, 100, (0, 0, 0, 0), VIOLET + (255,), 5, 12)
+
+# container screens: light panels, so that the dark vanilla labels stay readable
+TEXTURES = ROOT + "assets/minecraft/textures/gui/container/"
+PANEL, EDGE, SLOT, SLOT_EDGE = (232, 229, 244, 255), (132, 100, 220, 255), (205, 199, 227, 255), (178, 170, 210, 255)
+
+def screen():
+    img = Image.new("RGBA", (256 * K * SS, 256 * K * SS))
+    return img, ImageDraw.Draw(img)
+
+def frame(d, x, y, w, h):
+    box(d, x, y, x + w, y + h, 6, PANEL, EDGE, 1)
+
+def slot(d, x, y, size=18):
+    box(d, x + 0.5, y + 0.5, x + size - 0.5, y + size - 0.5, 3, SLOT, SLOT_EDGE, 0.5)
+
+def grid(d, x, y, columns, rows):
+    for r in range(rows):
+        for c in range(columns):
+            slot(d, x + c * 18, y + r * 18)
+
+def arrow(d, x, y):
+    s = K * SS
+    d.polygon([(px * s, py * s) for px, py in ((x, y + 5), (x + 13, y + 5), (x + 13, y + 1), (x + 21, y + 8),
+                                               (x + 13, y + 15), (x + 13, y + 11), (x, y + 11))], fill=SLOT_EDGE)
+
+def store(img, name):
+    os.makedirs(TEXTURES, exist_ok=True)
+    img.resize((256 * K, 256 * K), Image.LANCZOS).save(TEXTURES + name + ".png")
+
+img, d = screen()
+frame(d, 0, 0, 176, 166)
+grid(d, 7, 7, 1, 4)
+box(d, 26, 8, 75, 78, 5, (24, 19, 42, 255))
+slot(d, 76, 61)
+grid(d, 97, 17, 2, 2)
+slot(d, 153, 27)
+arrow(d, 133, 28)
+grid(d, 7, 83, 9, 3)
+grid(d, 7, 141, 9, 1)
+store(img, "inventory")
+
+# chests are drawn from two pieces: rows at the top of the file, player inventory from y = 126
+img, d = screen()
+box(d, 0, 0, 176, 131, 6, PANEL, EDGE, 1)
+grid(d, 7, 17, 9, 6)
+d.rectangle([0, 125 * K * SS, 176 * K * SS, 126 * K * SS - 1], fill=(0, 0, 0, 0))
+lower, ld = screen()
+box(ld, 0, 120, 176, 222, 6, PANEL, EDGE, 1)
+grid(ld, 7, 139, 9, 3)
+grid(ld, 7, 197, 9, 1)
+img.paste(lower.crop((0, 126 * K * SS, 256 * K * SS, 222 * K * SS)), (0, 126 * K * SS))
+store(img, "generic_54")
+
+img, d = screen()
+frame(d, 0, 0, 176, 166)
+grid(d, 29, 16, 3, 3)
+slot(d, 119, 30, 26)
+arrow(d, 89, 35)
+grid(d, 7, 83, 9, 3)
+grid(d, 7, 141, 9, 1)
+store(img, "crafting_table")
+
+for name in ("furnace", "blast_furnace", "smoker"):
+    img, d = screen()
+    frame(d, 0, 0, 176, 166)
+    slot(d, 55, 16)
+    slot(d, 55, 52)
+    slot(d, 111, 30, 26)
+    arrow(d, 80, 35)
+    grid(d, 7, 83, 9, 3)
+    grid(d, 7, 141, 9, 1)
+    store(img, name)

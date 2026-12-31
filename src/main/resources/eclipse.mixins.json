@@ -8,7 +8,10 @@
 		"PlayerNameMixin",
 		"TabNameMixin",
 		"OwnNameTagMixin",
-		"ScreenBackgroundMixin"
+		"ScreenBackgroundMixin",
+		"OverlayTextureAccessor",
+		"LoadingOverlayMixin",
+		"TabOverlayMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

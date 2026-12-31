@@ -44,7 +44,26 @@ public class EclipseClient implements ClientModInitializer {
 			else vanilla.render(graphics, delta);
 		});
 
+		// Unbound by default, can be set under Options > Controls.
+		KeyMapping[] toggles = new KeyMapping[Module.values().length];
+		for (Module m : Module.values()) {
+			toggles[m.ordinal()] = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+					"key.eclipse.toggle." + m.name().toLowerCase(), InputConstants.Type.KEYSYM,
+					InputConstants.UNKNOWN.getValue(), category));
+		}
+		Combat.register();
+
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			for (Module m : Module.values()) {
+				while (toggles[m.ordinal()].consumeClick()) {
+					m.enabled = !m.enabled;
+					Config.save();
+					if (mc.player != null) {
+						mc.player.displayClientMessage(Component.literal(m.label + (m.enabled ? ": §aON" : ": §cOFF")), true);
+					}
+				}
+			}
+			Combat.tick(mc);
 			while (menuKey.consumeClick()) {
 				if (mc.screen == null) mc.setScreen(new MenuScreen());
 			}
@@ -57,6 +76,7 @@ public class EclipseClient implements ClientModInitializer {
 
 		// Never leave the unlocked brightness in options.txt.
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+			Restart.onStopping();
 			if (mc.options.gamma().get() > 1.0) {
 				Features.setGamma(mc, 1.0);
 				mc.options.save();

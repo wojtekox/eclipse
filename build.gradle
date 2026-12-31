@@ -7,6 +7,12 @@ dependencies {
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Pure Java WebP decoder for Modrinth icons, packed inside the mod jar.
+	for (artifact in ["imageio:imageio-webp", "imageio:imageio-core", "imageio:imageio-metadata",
+			"common:common-lang", "common:common-io", "common:common-image"]) {
+		include(implementation("com.twelvemonkeys.${artifact}:3.12.0"))
+	}
 }
 
 processResources {

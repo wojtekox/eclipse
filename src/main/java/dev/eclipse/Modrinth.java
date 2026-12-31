@@ -61,7 +61,7 @@ public final class Modrinth {
 		}
 	}
 
-	public record Project(String id, String title, String author, String description, long downloads) {
+	public record Project(String id, String title, String author, String description, long downloads, String icon) {
 	}
 
 	private Modrinth() {
@@ -85,6 +85,82 @@ public final class Modrinth {
 		return URLEncoder.encode(text, StandardCharsets.UTF_8);
 	}
 
+	private static String string(JsonObject o, String key) {
+		return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsString() : null;
+	}
+
+	public static byte[] bytes(String url) throws IOException, InterruptedException {
+		return send(url, HttpResponse.BodyHandlers.ofByteArray());
+	}
+
+	/** Everything of this type that was installed through the browser. */
+	public static List<Project> installedProjects(Type type) {
+		List<Project> out = new ArrayList<>();
+		JsonObject record = record();
+		for (String id : record.keySet()) {
+			if (installed(id, type) == null) continue;
+			JsonObject entry = record.getAsJsonObject(id);
+			String title = string(entry, "title");
+			out.add(new Project(id, title != null ? title : entry.get("file").getAsString(), "",
+					entry.get("file").getAsString(), -1, string(entry, "icon")));
+		}
+		return out;
+	}
+
+	/** Ids of installed projects that have a newer version. */
+	public static Set<String> updates(Type type) throws IOException, InterruptedException {
+		Set<String> out = new HashSet<>();
+		for (Project project : installedProjects(type)) {
+			JsonObject latest = latest(project.id(), type);
+			JsonObject entry = record().getAsJsonObject(project.id());
+			if (latest == null || entry == null) continue;
+			if (!primaryFile(latest).get("filename").getAsString().equals(entry.get("file").getAsString())) {
+				out.add(project.id());
+			}
+		}
+		return out;
+	}
+
+	public static void update(Project project, Type type) throws Exception {
+		JsonObject latest = latest(project.id(), type);
+		Path old = installed(project.id(), type);
+		if (latest == null || old == null) return;
+		download(project.id(), latest, type, project, true);
+		Path current = installed(project.id(), type);
+		if (current != null && !current.equals(old)) delete(old);
+	}
+
+	/** Deletes now, or after the game closes if the file is in use. Returns true if deleted now. */
+	private static boolean delete(Path file) {
+		try {
+			Files.delete(file);
+			return true;
+		} catch (IOException e) {
+			synchronized (Restart.PENDING) {
+				Restart.PENDING.add(file);
+			}
+			return false;
+		}
+	}
+
+	private static JsonObject latest(String projectId, Type type) throws IOException, InterruptedException {
+		String filter = "?game_versions=" + encode("[\"" + GAME_VERSION + "\"]")
+				+ (type == Type.MOD ? "&loaders=" + encode("[\"fabric\"]") : "");
+		JsonArray versions = get("project/" + encode(projectId) + "/version" + filter).getAsJsonArray();
+		for (JsonElement v : versions) {
+			if (v.getAsJsonObject().get("version_type").getAsString().equals("release")) return v.getAsJsonObject();
+		}
+		return versions.isEmpty() ? null : versions.get(0).getAsJsonObject();
+	}
+
+	private static JsonObject primaryFile(JsonObject version) {
+		JsonArray files = version.getAsJsonArray("files");
+		for (JsonElement f : files) {
+			if (f.getAsJsonObject().get("primary").getAsBoolean()) return f.getAsJsonObject();
+		}
+		return files.get(0).getAsJsonObject();
+	}
+
 	public static List<Project> search(String query, Type type) throws IOException, InterruptedException {
 		String facets = "[[\"project_type:" + type.id + "\"],[\"versions:" + GAME_VERSION + "\"]"
 				+ (type == Type.MOD ? ",[\"categories:fabric\"]" : "") + "]";
@@ -95,7 +171,7 @@ public final class Modrinth {
 			JsonObject hit = element.getAsJsonObject();
 			out.add(new Project(hit.get("project_id").getAsString(), hit.get("title").getAsString(),
 					hit.get("author").getAsString(), hit.get("description").getAsString(),
-					hit.get("downloads").getAsLong()));
+					hit.get("downloads").getAsLong(), string(hit, "icon_url")));
 		}
 		return out;
 	}
@@ -117,36 +193,32 @@ public final class Modrinth {
 		return Files.exists(file) ? file : null;
 	}
 
-	public static void remove(String projectId, Type type) throws IOException {
+	/** Returns false when the file will only disappear after the game closes. */
+	public static boolean remove(String projectId, Type type) throws IOException {
 		Path file = installed(projectId, type);
-		if (file != null) Files.delete(file);
-		JsonObject record = record();
-		record.remove(projectId);
-		Files.writeString(RECORD, record.toString());
+		boolean now = file == null || delete(file);
+		synchronized (Modrinth.class) {
+			JsonObject record = record();
+			record.remove(projectId);
+			Files.writeString(RECORD, record.toString());
+		}
+		return now;
 	}
 
 	/** Downloads a project and, for mods, everything it requires. Returns the number of new files. */
-	public static int install(String projectId, Type type) throws Exception {
-		return install(projectId, null, type, new HashSet<>());
+	public static int install(Project project, Type type) throws Exception {
+		return install(project.id(), null, type, new HashSet<>(), project);
 	}
 
-	private static int install(String projectId, String versionId, Type type, Set<String> seen) throws Exception {
+	private static int install(String projectId, String versionId, Type type, Set<String> seen, Project info)
+			throws Exception {
 		JsonObject version;
 		if (versionId != null) {
 			version = get("version/" + encode(versionId)).getAsJsonObject();
 			projectId = version.get("project_id").getAsString();
 		} else {
-			String filter = "?game_versions=" + encode("[\"" + GAME_VERSION + "\"]")
-					+ (type == Type.MOD ? "&loaders=" + encode("[\"fabric\"]") : "");
-			JsonArray versions = get("project/" + encode(projectId) + "/version" + filter).getAsJsonArray();
-			if (versions.isEmpty()) throw new IOException("Brak wersji dla " + GAME_VERSION);
-			version = versions.get(0).getAsJsonObject();
-			for (JsonElement v : versions) {
-				if (v.getAsJsonObject().get("version_type").getAsString().equals("release")) {
-					version = v.getAsJsonObject();
-					break;
-				}
-			}
+			version = latest(projectId, type);
+			if (version == null) throw new IOException("Brak wersji dla " + GAME_VERSION);
 		}
 		if (!seen.add(projectId) || installed(projectId, type) != null) return 0;
 
@@ -155,28 +227,30 @@ public final class Modrinth {
 			for (JsonElement element : version.getAsJsonArray("dependencies")) {
 				JsonObject dependency = element.getAsJsonObject();
 				if (!dependency.get("dependency_type").getAsString().equals("required")) continue;
-				String id = dependency.get("project_id").isJsonNull() ? null : dependency.get("project_id").getAsString();
-				String pinned = dependency.get("version_id").isJsonNull() ? null : dependency.get("version_id").getAsString();
+				String id = string(dependency, "project_id");
+				String pinned = string(dependency, "version_id");
 				if (id == null && pinned == null) continue;
 				// Prefer the newest compatible version over a pinned one.
-				count += install(id, id == null ? pinned : null, type, seen);
+				count += install(id, id == null ? pinned : null, type, seen, null);
 			}
 		}
-		return count + download(projectId, version, type);
+		return count + download(projectId, version, type, info, false);
 	}
 
-	private static int download(String projectId, JsonObject version, Type type) throws Exception {
-		JsonArray files = version.getAsJsonArray("files");
-		JsonObject file = files.get(0).getAsJsonObject();
-		for (JsonElement f : files) {
-			if (f.getAsJsonObject().get("primary").getAsBoolean()) file = f.getAsJsonObject();
-		}
+	private static int download(String projectId, JsonObject version, Type type, Project info, boolean update)
+			throws Exception {
+		JsonObject file = primaryFile(version);
 		String url = file.get("url").getAsString();
 		String name = file.get("filename").getAsString();
 		// Never let a server choose where the file ends up.
 		if (!url.startsWith("https://cdn.modrinth.com/") || name.contains("/") || name.contains("\\")
 				|| !name.toLowerCase().endsWith(type.extension)) {
 			throw new IOException("Odrzucono podejrzany plik");
+		}
+		if (info == null) {
+			// A dependency: fetch its name and icon for the installed list.
+			JsonObject project = get("project/" + encode(projectId)).getAsJsonObject();
+			info = new Project(projectId, project.get("title").getAsString(), "", "", 0, string(project, "icon_url"));
 		}
 		Files.createDirectories(type.directory());
 		Path target = type.directory().resolve(name);
@@ -188,7 +262,7 @@ public final class Modrinth {
 				throw new IOException("Plik uszkodzony, spróbuj ponownie");
 			}
 			// A mod that already runs (e.g. Fabric API added by hand) must not be added twice.
-			if (type == Type.MOD && alreadyLoaded(temp)) return 0;
+			if (!update && type == Type.MOD && alreadyLoaded(temp)) return 0;
 			Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
 		} finally {
 			Files.deleteIfExists(temp);
@@ -197,6 +271,8 @@ public final class Modrinth {
 			JsonObject record = record();
 			JsonObject entry = new JsonObject();
 			entry.addProperty("file", name);
+			entry.addProperty("title", info.title());
+			if (info.icon() != null) entry.addProperty("icon", info.icon());
 			record.add(projectId, entry);
 			Files.writeString(RECORD, record.toString());
 		}

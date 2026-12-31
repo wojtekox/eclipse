@@ -2,12 +2,16 @@ package dev.eclipse;
 
 /** Look and behaviour options, each one a list to cycle through. */
 public enum Settings {
-	ACCENT("Kolor akcentu", 0, "Fiolet", "Niebieski", "Turkus", "Zielony", "Różowy", "Pomarańcz", "Czerwony"),
+	ACCENT("Kolor akcentu", 0, "Fiolet", "Niebieski", "Turkus", "Zielony", "Różowy", "Pomarańcz", "Czerwony", "Własny"),
 	BACKGROUND("Tło HUD", 2, "Brak", "Lekkie", "Średnie", "Mocne"),
 	SHADOW("Cień tekstu", 0, "Tak", "Nie"),
 	BAR("Kolorowy pasek HUD", 0, "Tak", "Nie"),
 	ZOOM("Siła zoomu", 1, "2x", "4x", "6x", "10x"),
-	CROSSHAIR("Kształt celownika", 0, "Krzyż", "Kropka", "Krąg");
+	CROSSHAIR("Kształt celownika", 0, "Krzyż", "Kropka", "Krąg"),
+	HIT("Kolor trafienia", 0, "Zwykły", "Akcent", "Biały", "Zielony", "Niebieski");
+
+	/** Used when the accent is set to "Własny". */
+	public static int custom = 0xFF9B6BFF;
 
 	private static final int[] COLORS = {
 			0xFF9B6BFF, 0xFF4D8DFF, 0xFF2FD6C3, 0xFF4FD675, 0xFFFF6FB5, 0xFFFF9F43, 0xFFFF5C6C
@@ -34,11 +38,22 @@ public enum Settings {
 	}
 
 	public static int accent() {
-		return COLORS[ACCENT.index];
+		return ACCENT.index < COLORS.length ? COLORS[ACCENT.index] : custom;
 	}
 
 	public static int hudBackground() {
 		return ALPHAS[BACKGROUND.index] << 24 | 0x0E0B18;
+	}
+
+	/** RGB of the damage flash on entities. */
+	public static int hitColor() {
+		return switch (HIT.index) {
+			case 1 -> accent() & 0xFFFFFF;
+			case 2 -> 0xFFFFFF;
+			case 3 -> 0x30FF60;
+			case 4 -> 0x3080FF;
+			default -> 0xFF0000;
+		};
 	}
 
 	public static float zoomFactor() {

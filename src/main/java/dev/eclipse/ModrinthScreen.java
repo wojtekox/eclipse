@@ -10,6 +10,9 @@ import net.minecraft.util.Util;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import java.util.Set;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import java.util.concurrent.CompletableFuture;
 
 /** In-game browser for mods, resource packs and shaders from Modrinth. */
@@ -28,6 +31,9 @@ public class ModrinthScreen extends Screen {
 	private boolean loaded;
 	private double scroll;
 	private int px, py, pw, ph;
+	private boolean showInstalled;
+	private boolean restartNeeded;
+	private Set<String> updates = Set.of();
 
 	public ModrinthScreen(Screen parent) {
 		super(Component.literal("Modrinth"));
@@ -58,6 +64,8 @@ public class ModrinthScreen extends Screen {
 		Modrinth.Type wanted = type;
 		results = List.of();
 		scroll = 0;
+		showInstalled = false;
+		updates = Set.of();
 		status = "Szukam…";
 		CompletableFuture.runAsync(() -> {
 			try {
@@ -74,37 +82,76 @@ public class ModrinthScreen extends Screen {
 		});
 	}
 
-	private void toggle(Modrinth.Project project) {
+	private interface Job {
+		String run() throws Exception;
+	}
+
+	private void background(String waiting, Job job) {
 		if (busy) return;
 		busy = true;
-		Modrinth.Type wanted = type;
-		boolean remove = Modrinth.installed(project.id(), wanted) != null;
-		status = (remove ? "Usuwam " : "Pobieram ") + project.title() + "…";
+		status = waiting;
 		CompletableFuture.runAsync(() -> {
 			String message;
 			try {
-				if (remove) {
-					Modrinth.remove(project.id(), wanted);
-					message = "Usunięto " + project.title();
-				} else {
-					int count = Modrinth.install(project.id(), wanted);
-					message = count == 0 ? "To już jest zainstalowane" : switch (wanted) {
-						case MOD -> "Pobrano pliki: " + count + ". Uruchom grę ponownie";
-						case RESOURCEPACK -> "Pobrano. Włącz w Opcje > Paczki zasobów";
-						case SHADER -> "Pobrano. Shadery wymagają moda Iris";
-					};
-				}
+				message = job.run();
 			} catch (Exception e) {
 				EclipseClient.LOGGER.warn("Modrinth", e);
-				message = remove ? "Nie da się usunąć działającego moda. Zamknij grę i usuń go z folderu"
-						: "Nie udało się: " + e.getMessage();
+				message = "Nie udało się: " + e.getMessage();
 			}
 			String result = message;
 			minecraft.execute(() -> {
 				status = result;
 				busy = false;
+				if (showInstalled) results = Modrinth.installedProjects(type);
 			});
 		});
+	}
+
+	private void act(Modrinth.Project project) {
+		Modrinth.Type wanted = type;
+		boolean installed = Modrinth.installed(project.id(), wanted) != null;
+		if (installed && updates.contains(project.id())) {
+			background("Aktualizuję " + project.title() + "…", () -> {
+				Modrinth.update(project, wanted);
+				updates.remove(project.id());
+				if (wanted == Modrinth.Type.MOD) restartNeeded = true;
+				return "Zaktualizowano " + project.title();
+			});
+		} else if (installed) {
+			background("Usuwam " + project.title() + "…", () -> {
+				boolean now = Modrinth.remove(project.id(), wanted);
+				if (wanted == Modrinth.Type.MOD) restartNeeded = true;
+				return now ? "Usunięto " + project.title() : "Zniknie po zamknięciu gry";
+			});
+		} else {
+			background("Pobieram " + project.title() + "…", () -> {
+				int count = Modrinth.install(project, wanted);
+				if (count == 0) return "To już jest zainstalowane";
+				if (wanted == Modrinth.Type.MOD) restartNeeded = true;
+				return switch (wanted) {
+					case MOD -> "Pobrano pliki: " + count + ". Uruchom grę ponownie";
+					case RESOURCEPACK -> "Pobrano. Włącz w Opcje > Paczki zasobów";
+					case SHADER -> "Pobrano. Shadery wymagają moda Iris";
+				};
+			});
+		}
+	}
+
+	private void showInstalled() {
+		showInstalled = true;
+		request++;
+		scroll = 0;
+		updates = Set.of();
+		results = Modrinth.installedProjects(type);
+		status = results.isEmpty() ? "Nic tu jeszcze nie pobrano" : "";
+		Modrinth.Type wanted = type;
+		if (!results.isEmpty()) {
+			background("Sprawdzam aktualizacje…", () -> {
+				Set<String> found = Modrinth.updates(wanted);
+				minecraft.execute(() -> updates = found);
+				return found.isEmpty() ? "Wszystko aktualne" : "Dostępne aktualizacje: " + found.size();
+			});
+		}
 	}
 
 	@Override
@@ -127,7 +174,9 @@ public class ModrinthScreen extends Screen {
 			button(g, mouseX, mouseY, x, py + 53, w, 18, t.label, t == type);
 			x += w + 5;
 		}
-		button(g, mouseX, mouseY, px + pw - 94, py + 53, 84, 18, "Otwórz folder", false);
+		button(g, mouseX, mouseY, x, py + 53, Draw.width("Pobrane") + 18, 18, "Pobrane", showInstalled);
+		button(g, mouseX, mouseY, px + pw - 84, py + 7, 74, 18, "Folder", false);
+		if (restartNeeded) button(g, mouseX, mouseY, px + pw - 214, py + 7, 124, 18, "Uruchom ponownie", true);
 
 		int top = py + 76;
 		int bottom = py + ph - 18;
@@ -136,11 +185,22 @@ public class ModrinthScreen extends Screen {
 		for (Modrinth.Project project : results) {
 			if (y + ROW > top && y < bottom) {
 				Draw.round(g, px + 10, y, pw - 20, ROW - 4, 8, 0xFF1A1630);
-				Draw.text(g, Draw.fit(project.title() + "  ·  " + project.author(), pw - 110), px + 18, y + 5, TEXT);
-				Draw.text(g, Draw.fit(downloads(project.downloads()) + "  " + project.description(), pw - 110),
-						px + 18, y + 17, MUTED);
+				Identifier icon = Icons.get(project.id(), project.icon());
+				if (icon != null) {
+					g.blit(RenderPipelines.GUI_TEXTURED, icon, px + 14, y + 3, 0, 0, 24, 24,
+							Icons.SIZE, Icons.SIZE, Icons.SIZE, Icons.SIZE);
+				} else {
+					Draw.round(g, px + 14, y + 3, 24, 24, 6, 0xFF2E2750);
+					Draw.centered(g, project.title().substring(0, 1).toUpperCase(), px + 26, y + 11, TEXT);
+				}
+				String title = project.author().isEmpty() ? project.title() : project.title() + "  ·  " + project.author();
+				String detail = project.downloads() < 0 ? project.description()
+						: downloads(project.downloads()) + "  " + project.description();
+				Draw.text(g, Draw.fit(title, pw - 140), px + 44, y + 5, TEXT);
+				Draw.text(g, Draw.fit(detail, pw - 140), px + 44, y + 17, MUTED);
 				boolean installed = Modrinth.installed(project.id(), type) != null;
-				button(g, mouseX, mouseY, px + pw - 82, y + 6, 66, 18, installed ? "Usuń" : "Pobierz", !installed);
+				String action = !installed ? "Pobierz" : updates.contains(project.id()) ? "Aktualizuj" : "Usuń";
+				button(g, mouseX, mouseY, px + pw - 86, y + 6, 70, 18, action, !action.equals("Usuń"));
 			}
 			y += ROW;
 		}
@@ -175,22 +235,31 @@ public class ModrinthScreen extends Screen {
 			int w = Draw.width(t.label) + 18;
 			if (Draw.inside(mx, my, x, py + 53, w, 18)) {
 				type = t;
-				search();
+				if (showInstalled) showInstalled();
+				else search();
 				return true;
 			}
 			x += w + 5;
 		}
-		if (Draw.inside(mx, my, px + pw - 94, py + 53, 84, 18)) {
+		if (Draw.inside(mx, my, x, py + 53, Draw.width("Pobrane") + 18, 18)) {
+			showInstalled();
+			return true;
+		}
+		if (Draw.inside(mx, my, px + pw - 84, py + 7, 74, 18)) {
 			type.directory().toFile().mkdirs();
 			Util.getPlatform().openPath(type.directory());
+			return true;
+		}
+		if (restartNeeded && !busy && Draw.inside(mx, my, px + pw - 214, py + 7, 124, 18)) {
+			if (!Restart.now()) status = "Nie udało się. Zamknij grę i uruchom z launchera";
 			return true;
 		}
 		int top = py + 76;
 		if (my < top || my >= py + ph - 18) return false;
 		int index = (int) ((my - top + scroll) / ROW);
 		if (index >= 0 && index < results.size()
-				&& Draw.inside(mx, my, px + pw - 82, top - (int) scroll + index * ROW + 6, 66, 18)) {
-			toggle(results.get(index));
+				&& Draw.inside(mx, my, px + pw - 86, top - (int) scroll + index * ROW + 6, 70, 18)) {
+			act(results.get(index));
 			return true;
 		}
 		return false;
