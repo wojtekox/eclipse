@@ -16,7 +16,7 @@ public class EclipseTitleScreen extends Screen {
 	/** Set by the "classic menu" link, lasts until the game is closed. */
 	public static boolean classic;
 	private static final int BUTTON_W = 200;
-	private static final int BUTTON_H = 24;
+	private static final int BUTTON_H = 22;
 
 	private record Entry(String label, Runnable action) {
 	}
@@ -27,6 +27,7 @@ public class EclipseTitleScreen extends Screen {
 				if (minecraft.allowsMultiplayer()) minecraft.setScreen(new JoinMultiplayerScreen(this));
 			}),
 			new Entry("Opcje", () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))),
+			new Entry("Modrinth", () -> minecraft.setScreen(new ModrinthScreen(this))),
 			new Entry("Eclipse", () -> minecraft.setScreen(new MenuScreen())),
 			new Entry("Wyjdź z gry", () -> minecraft.stop()));
 	private final float[] hover = new float[entries.size()];
@@ -37,7 +38,7 @@ public class EclipseTitleScreen extends Screen {
 	}
 
 	private int buttonY(int index) {
-		return height / 2 - 30 + index * (BUTTON_H + 5);
+		return height / 2 - 40 + index * (BUTTON_H + 4);
 	}
 
 	@Override
@@ -52,7 +53,7 @@ public class EclipseTitleScreen extends Screen {
 		int slide = (int) (24 * Math.pow(1 - t, 3));
 		int accent = Settings.accent();
 
-		int logo = Math.max(32, Math.min(72, height / 2 - 70));
+		int logo = Math.max(32, Math.min(72, height / 2 - 80));
 		Draw.logo(g, width / 2 - logo / 2, buttonY(0) - logo - 26 - slide, logo);
 		Draw.centered(g, "E C L I P S E", width / 2, buttonY(0) - 20 - slide, 0xFFF4F1FF);
 
@@ -65,7 +66,7 @@ public class EclipseTitleScreen extends Screen {
 			Draw.round(g, x - grow - 1, y - 1, BUTTON_W + grow * 2 + 2, BUTTON_H + 2, 10,
 					over ? accent : 0x60766AA8);
 			Draw.round(g, x - grow, y, BUTTON_W + grow * 2, BUTTON_H, 9, over ? 0xF02E2454 : 0xD8100D1C);
-			Draw.centered(g, entries.get(i).label(), width / 2, y + 8, over ? 0xFFFFFFFF : 0xFFCFC9E4);
+			Draw.centered(g, entries.get(i).label(), width / 2, y + 7, over ? 0xFFFFFFFF : 0xFFCFC9E4);
 		}
 
 		Draw.text(g, "Minecraft 1.21.11 · Eclipse", 6, height - 12, 0xFF8A83A6);

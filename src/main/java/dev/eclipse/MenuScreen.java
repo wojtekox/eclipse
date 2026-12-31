@@ -72,6 +72,10 @@ public class MenuScreen extends Screen {
 			tabY += 23;
 		}
 
+		Draw.round(g, px + 10, top + ph - 54, SIDEBAR - 20, 20, 7,
+				Draw.inside(mouseX, mouseY, px + 10, top + ph - 54, SIDEBAR - 20, 20) ? 0xFF342C55 : 0xFF262040);
+		Draw.centered(g, "Modrinth", px + SIDEBAR / 2, top + ph - 48, TEXT);
+
 		Draw.round(g, px + 10, top + ph - 30, SIDEBAR - 20, 20, 7,
 				Draw.inside(mouseX, mouseY, px + 10, top + ph - 30, SIDEBAR - 20, 20) ? 0xFF342C55 : 0xFF262040);
 		Draw.centered(g, "Edytuj HUD", px + SIDEBAR / 2, top + ph - 24, TEXT);
@@ -136,6 +140,10 @@ public class MenuScreen extends Screen {
 				return true;
 			}
 			tabY += 23;
+		}
+		if (Draw.inside(mx, my, px + 10, py + ph - 54, SIDEBAR - 20, 20)) {
+			minecraft.setScreen(new ModrinthScreen(this));
+			return true;
 		}
 		if (Draw.inside(mx, my, px + 10, py + ph - 30, SIDEBAR - 20, 20)) {
 			minecraft.setScreen(new HudEditorScreen());
