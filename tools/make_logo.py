@@ -16,8 +16,8 @@ def logo(size):
             if moon <= .60:
                 px[x, y] = (18, 12, 32, 255)
             elif d <= .70:
-                hot = max(0, 1 - (moon - .60) / .22)
-                px[x, y] = tuple(int(c + (255 - c) * hot * .75) for c in (r, g, b)) + (255,)
+                hot = max(0, 1 - (moon - .60) / .10)
+                px[x, y] = tuple(int(c + (255 - c) * hot * .55) for c in (r, g, b)) + (255,)
             elif d < 1:
                 px[x, y] = (r, g, b, int(190 * ((1 - d) / .30) ** 2))
     return img.resize((size, size), Image.LANCZOS)
