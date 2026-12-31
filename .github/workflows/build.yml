@@ -14,7 +14,3 @@ jobs:
         with:
           name: eclipse-jar
           path: build/libs/
-      - name: signatures
-        run: |
-          jar=$(find . $HOME/.gradle -name 'minecraft*.jar' | while read f; do unzip -l "$f" 2>/dev/null | grep -q 'net/minecraft/client/gui/GuiGraphics.class' && echo "$f" && break; done | head -1)
-          javap -s -p -classpath "$jar" net.minecraft.client.gui.GuiGraphics | grep -A1 -E ' (blitSprite|blit|drawString|innerBlit)\('

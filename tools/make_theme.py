@@ -6,7 +6,8 @@ K = 4    # texture pixels per GUI pixel
 SS = 4   # supersampling for smooth edges
 ROOT = "src/main/resources/resourcepacks/theme/"
 OUT = ROOT + "assets/minecraft/textures/gui/sprites/"
-VIOLET, VIOLET_L, DARK = (155, 107, 255), (190, 160, 255), (16, 13, 28)
+# Neutral on purpose: Theme.java multiplies these by the accent colour.
+VIOLET, VIOLET_L, DARK = (235, 235, 245), (255, 255, 255), (26, 26, 32)
 
 def canvas(w, h):
     img = Image.new("RGBA", (w * K * SS, h * K * SS))
@@ -32,19 +33,19 @@ def panel(name, w, h, fill, outline, radius=5, border=6):
     save(img, name, (w, h, border))
 
 # buttons, sliders, text fields
-panel("widget/button", 200, 20, DARK + (225,), (70, 60, 105, 255))
-panel("widget/button_highlighted", 200, 20, (54, 40, 98, 240), VIOLET + (255,))
-panel("widget/button_disabled", 200, 20, (20, 18, 28, 160), (45, 42, 56, 255))
-panel("widget/slider", 200, 20, DARK + (225,), (70, 60, 105, 255))
+panel("widget/button", 200, 20, DARK + (225,), (105, 105, 125, 255))
+panel("widget/button_highlighted", 200, 20, (95, 95, 112, 240), VIOLET + (255,))
+panel("widget/button_disabled", 200, 20, (28, 28, 32, 160), (55, 55, 62, 255))
+panel("widget/slider", 200, 20, DARK + (225,), (105, 105, 125, 255))
 panel("widget/slider_highlighted", 200, 20, DARK + (240,), VIOLET + (255,))
 panel("widget/slider_handle", 8, 20, VIOLET + (255,), VIOLET + (255,), 3, 3)
 panel("widget/slider_handle_highlighted", 8, 20, VIOLET_L + (255,), (255, 255, 255, 255), 3, 3)
-panel("widget/text_field", 200, 20, (8, 6, 16, 235), (70, 60, 105, 255))
-panel("widget/text_field_highlighted", 200, 20, (8, 6, 16, 245), VIOLET + (255,))
+panel("widget/text_field", 200, 20, (12, 12, 14, 235), (105, 105, 125, 255))
+panel("widget/text_field_highlighted", 200, 20, (12, 12, 14, 245), VIOLET + (255,))
 
 # hotbar
 img, d = canvas(182, 22)
-box(d, 0, 0, 182, 22, 6, DARK + (185,), (75, 65, 110, 220), 0.75)
+box(d, 0, 0, 182, 22, 6, DARK + (185,), (120, 120, 140, 220), 0.75)
 slots, sd = canvas(182, 22)
 for i in range(9):
     box(sd, 2 + i * 20, 2, 20 + i * 20, 20, 3.5, (255, 255, 255, 18))
@@ -55,7 +56,7 @@ box(d, 0.5, 0.5, 23.5, 22.5, 6, VIOLET + (50,), VIOLET + (255,), 1.25)
 save(img, "hud/hotbar_selection")
 for name, x in (("hud/hotbar_offhand_left", 0), ("hud/hotbar_offhand_right", 7)):
     img, d = canvas(29, 24)
-    box(d, x, 1, x + 22, 23, 6, DARK + (185,), (75, 65, 110, 220), 0.75)
+    box(d, x, 1, x + 22, 23, 6, DARK + (185,), (120, 120, 140, 220), 0.75)
     save(img, name)
 
 # experience bar
@@ -111,12 +112,12 @@ with open(fontdir + "default.json", "w") as f:
                               "oversample": 4.0, "shift": [0, 0.5]}]}, f)
 
 # tooltips
-panel("tooltip/background", 100, 100, (16, 13, 28, 240), (16, 13, 28, 240), 5, 12)
+panel("tooltip/background", 100, 100, (26, 26, 32, 240), (26, 26, 32, 240), 5, 12)
 panel("tooltip/frame", 100, 100, (0, 0, 0, 0), VIOLET + (255,), 5, 12)
 
 # container screens: light panels, so that the dark vanilla labels stay readable
 TEXTURES = ROOT + "assets/minecraft/textures/gui/container/"
-PANEL, EDGE, SLOT, SLOT_EDGE = (232, 229, 244, 255), (132, 100, 220, 255), (205, 199, 227, 255), (178, 170, 210, 255)
+PANEL, EDGE, SLOT, SLOT_EDGE = (38, 38, 47, 252), (230, 230, 240, 255), (82, 82, 98, 255), (125, 125, 148, 255)
 
 def screen():
     img = Image.new("RGBA", (256 * K * SS, 256 * K * SS))
@@ -145,7 +146,7 @@ def store(img, name):
 img, d = screen()
 frame(d, 0, 0, 176, 166)
 grid(d, 7, 7, 1, 4)
-box(d, 26, 8, 75, 78, 5, (24, 19, 42, 255))
+box(d, 26, 8, 75, 78, 5, (18, 18, 22, 255))
 slot(d, 76, 61)
 grid(d, 97, 17, 2, 2)
 slot(d, 153, 27)
@@ -185,3 +186,47 @@ for name in ("furnace", "blast_furnace", "smoker"):
     grid(d, 7, 83, 9, 3)
     grid(d, 7, 141, 9, 1)
     store(img, name)
+
+for name, slots_at, inventory_y, height in (("shulker_box", [(7, 17, 9, 3)], 83, 166), ("dispenser", [(61, 16, 3, 3)], 83, 166),
+                                            ("hopper", [(43, 19, 5, 1)], 50, 133),
+                                            ("anvil", [(26, 46, 1, 1), (75, 46, 1, 1), (133, 46, 1, 1)], 83, 166)):
+    img, d = screen()
+    frame(d, 0, 0, 176, height)
+    for x, y, columns, rows in slots_at:
+        grid(d, x, y, columns, rows)
+    grid(d, 7, inventory_y, 9, 3)
+    grid(d, 7, inventory_y + 58, 9, 1)
+    store(img, name)
+
+# creative inventory
+os.makedirs(TEXTURES + "creative_inventory/", exist_ok=True)
+for name in ("tab_items", "tab_item_search", "tab_inventory"):
+    img, d = screen()
+    frame(d, 0, 0, 195, 136)
+    if name == "tab_inventory":
+        for x, y in ((53, 5), (53, 32), (107, 5), (107, 32), (34, 19)):
+            slot(d, x, y)
+        box(d, 73, 6, 105, 49, 5, (18, 18, 22, 255))
+        grid(d, 8, 53, 9, 3)
+        slot(d, 172, 111)
+    else:
+        grid(d, 8, 17, 9, 5)
+        box(d, 174, 17, 188, 130, 5, SLOT)
+    if name == "tab_item_search":
+        box(d, 80, 4, 170, 16, 3, (18, 18, 22, 255), SLOT_EDGE, 0.5)
+    grid(d, 8, 111, 9, 1)
+    store(img, "creative_inventory/" + name)
+
+for row in ("top", "bottom"):
+    for i in range(1, 8):
+        for state, fill, outline in (("selected", PANEL, EDGE), ("unselected", (24, 24, 30, 235), (90, 90, 108, 255))):
+            img, d = canvas(26, 32)
+            box(d, 0.5, 1, 25.5, 31, 6, fill, outline, 1)
+            save(img, f"container/creative_inventory/tab_{row}_{state}_{i}")
+for name, fill in (("scroller", VIOLET + (255,)), ("scroller_disabled", (90, 90, 105, 255))):
+    img, d = canvas(12, 15)
+    box(d, 1, 0.5, 11, 14.5, 4, fill)
+    save(img, "container/creative_inventory/" + name)
+
+os.makedirs(ROOT + "assets/eclipse", exist_ok=True)
+open(ROOT + "assets/eclipse/theme.marker", "w").write("eclipse")

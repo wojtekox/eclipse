@@ -11,7 +11,8 @@
 		"ScreenBackgroundMixin",
 		"OverlayTextureAccessor",
 		"LoadingOverlayMixin",
-		"TabOverlayMixin"
+		"TabOverlayMixin",
+		"GuiGraphicsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

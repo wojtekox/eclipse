@@ -64,6 +64,7 @@ public class EclipseClient implements ClientModInitializer {
 				}
 			}
 			Combat.tick(mc);
+			Theme.tick(mc);
 			while (menuKey.consumeClick()) {
 				if (mc.screen == null) mc.setScreen(new MenuScreen());
 			}
