@@ -36,6 +36,8 @@ public enum Module {
 	NICK_LOGO(Category.VISUAL, "Logo przy nicku", "Widoczne tylko u Ciebie (F5 i lista Tab)", true),
 	HITBOXES(Category.VISUAL, "Hitboxy", "To samo co F3+B", false),
 
+	MENU(Category.VISUAL, "Menu Eclipse", "Nowe menu główne i tło menu", true),
+
 	// Utility
 	SPRINT(Category.UTILITY, "Toggle Sprint", "Automatyczny sprint", false),
 	DEATH_COORDS(Category.UTILITY, "Miejsce śmierci", "Wypisuje koordynaty na czacie", true),

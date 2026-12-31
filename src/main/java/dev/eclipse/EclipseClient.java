@@ -9,6 +9,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +25,11 @@ public class EclipseClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Config.load();
+
+		// Buttons, hotbar, hearts and font. Can be turned off under Options > Resource Packs.
+		FabricLoader.getInstance().getModContainer("eclipse").ifPresent(container -> ResourceLoader.registerBuiltinPack(
+				Identifier.fromNamespaceAndPath("eclipse", "theme"), container,
+				Component.literal("Wygląd Eclipse"), PackActivationType.DEFAULT_ENABLED));
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("eclipse", "main"));
 		KeyMapping menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -39,6 +49,10 @@ public class EclipseClient implements ClientModInitializer {
 				if (mc.screen == null) mc.setScreen(new MenuScreen());
 			}
 			Features.tick(mc);
+			if (Module.MENU.enabled && !EclipseTitleScreen.classic && mc.screen != null
+					&& mc.screen.getClass() == TitleScreen.class) {
+				mc.setScreen(new EclipseTitleScreen());
+			}
 		});
 
 		// Never leave the unlocked brightness in options.txt.
