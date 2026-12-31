@@ -13,6 +13,8 @@ import java.nio.file.Path;
 public final class Config {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("eclipse.json");
+	/** Vanilla option values from before a module overrode them. */
+	public static JsonObject vanilla = new JsonObject();
 
 	private Config() {
 	}
@@ -28,6 +30,13 @@ public final class Config {
 				m.x = o.get("x").getAsInt();
 				m.y = o.get("y").getAsInt();
 			}
+			JsonObject settings = root.getAsJsonObject("settings");
+			if (settings != null) {
+				for (Settings s : Settings.values()) {
+					if (settings.has(s.name())) s.index = Math.floorMod(settings.get(s.name()).getAsInt(), s.values.length);
+				}
+			}
+			if (root.has("vanilla")) vanilla = root.getAsJsonObject("vanilla");
 		} catch (IOException | RuntimeException e) {
 			EclipseClient.LOGGER.warn("Nie udalo sie wczytac konfiguracji", e);
 		}
@@ -42,6 +51,10 @@ public final class Config {
 			o.addProperty("y", m.y);
 			root.add(m.name(), o);
 		}
+		JsonObject settings = new JsonObject();
+		for (Settings s : Settings.values()) settings.addProperty(s.name(), s.index);
+		root.add("settings", settings);
+		root.add("vanilla", vanilla);
 		try {
 			Files.writeString(FILE, GSON.toJson(root));
 		} catch (IOException e) {

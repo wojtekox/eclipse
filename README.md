@@ -1,7 +1,7 @@
 # Eclipse (Minecraft Java 1.21.11, Fabric)
 
-Funkcje: FPS, koordynaty, ping, zegar, zbroja, zoom (C), fullbright, toggle sprint.
-Menu: prawy Shift (włączanie modułów i przeciąganie HUD-u myszką).
+HUD (20 elementów z keystrokes i CPS), zoom (C), fullbright, własny celownik, toggle sprint i inne.
+Menu: prawy Shift. Edytor HUD: przycisk w menu.
 
 ## Budowanie przez GitHub (bez instalowania Javy)
 1. Utwórz repozytorium i wgraj całą zawartość tego folderu (razem z `.github`).
@@ -13,4 +13,4 @@ Plik pojawi się w `build/libs/`.
 
 ## Instalacja
 1. Zainstaluj Fabric Loader dla 1.21.11 (fabricmc.net/use).
-2. Do folderu `mods` wrzuć `eclipse-1.0.0.jar` (nie `-sources`) oraz Fabric API dla 1.21.11.
+2. Do folderu `mods` wrzuć `eclipse-2.0.0.jar` (nie `-sources`) oraz Fabric API dla 1.21.11.

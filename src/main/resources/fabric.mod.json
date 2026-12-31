@@ -3,6 +3,7 @@
 	"id": "eclipse",
 	"version": "${version}",
 	"name": "Eclipse",
+	"icon": "assets/eclipse/icon.png",
 	"description": "Client-side HUD, zoom, fullbright and toggle sprint.",
 	"environment": "client",
 	"entrypoints": { "client": ["dev.eclipse.EclipseClient"] },
