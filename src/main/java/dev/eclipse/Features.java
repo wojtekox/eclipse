@@ -4,6 +4,7 @@ import com.google.gson.JsonPrimitive;
 import dev.eclipse.mixin.OptionInstanceAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -19,6 +20,7 @@ public final class Features {
 	};
 	private static boolean sprinting;
 	private static boolean dead;
+	private static boolean hitboxes;
 	private static int warningCooldown;
 
 	private Features() {
@@ -35,6 +37,14 @@ public final class Features {
 		override(Module.NO_HURTCAM, mc.options.damageTiltStrength(), 0.0);
 		override(Module.STATIC_FOV, mc.options.fovEffectScale(), 0.0);
 		overrideBobbing(mc);
+
+		// Only react when the switch changes, so F3+B keeps working.
+		if (Module.HITBOXES.enabled != hitboxes) {
+			hitboxes = Module.HITBOXES.enabled;
+			if (mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES) != hitboxes) {
+				mc.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
+			}
+		}
 
 		// If the vanilla option is set to "toggle", leave the sprint key alone.
 		boolean want = Module.SPRINT.enabled && mc.player != null && mc.screen == null

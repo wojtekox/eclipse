@@ -2,6 +2,14 @@
 	"required": true,
 	"package": "dev.eclipse.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["GameRendererMixin", "OptionInstanceAccessor"],
-	"injectors": { "defaultRequire": 1 }
+	"client": [
+		"GameRendererMixin",
+		"OptionInstanceAccessor",
+		"PlayerNameMixin",
+		"TabNameMixin",
+		"OwnNameTagMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
 }

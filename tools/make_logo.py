@@ -22,6 +22,11 @@ def logo(size):
                 px[x, y] = (r, g, b, int(190 * ((1 - d) / .30) ** 2))
     return img.resize((size, size), Image.LANCZOS)
 
-logo(64).save("src/main/resources/assets/eclipse/textures/logo.png")
-logo(128).save("src/main/resources/assets/eclipse/icon.png")
-logo(512).save("/home/claude/eclipse-logo.png")
+A = "src/main/resources/assets/eclipse/"
+logo(128).save(A + "textures/logo.png")
+logo(64).save(A + "textures/logo_small.png")
+logo(64).save(A + "textures/logo_glyph.png")
+logo(128).save(A + "icon.png")
+for name in ("logo", "logo_small"):
+    with open(A + "textures/" + name + ".png.mcmeta", "w") as f:
+        f.write('{"texture": {"blur": true, "clamp": true}}')

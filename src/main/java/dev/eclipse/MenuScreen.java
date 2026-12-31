@@ -56,27 +56,27 @@ public class MenuScreen extends Screen {
 		int top = py + slide;
 		int accent = Settings.accent();
 
-		Draw.round(g, px - 1, top - 1, pw + 2, ph + 2, 9, accent & 0x50FFFFFF);
-		Draw.round(g, px, top, pw, ph, 8, 0xF8100D1C);
-		Draw.round(g, px + 4, top + 4, SIDEBAR - 8, ph - 8, 6, 0xFF17132A);
+		Draw.round(g, px - 1, top - 1, pw + 2, ph + 2, 13, accent & 0x50FFFFFF);
+		Draw.round(g, px, top, pw, ph, 12, 0xF8100D1C);
+		Draw.round(g, px + 4, top + 4, SIDEBAR - 8, ph - 8, 9, 0xFF17132A);
 
 		Draw.logo(g, px + (SIDEBAR - 40) / 2, top + 10, 40);
-		g.drawCenteredString(font, "ECLIPSE", px + SIDEBAR / 2, top + 54, TEXT);
+		Draw.centered(g, "ECLIPSE", px + SIDEBAR / 2, top + 54, TEXT);
 
 		int tabY = top + 72;
 		for (Module.Category c : Module.Category.values()) {
 			boolean active = c == category;
 			boolean hover = Draw.inside(mouseX, mouseY, px + 10, tabY, SIDEBAR - 20, 20);
-			if (active || hover) Draw.round(g, px + 10, tabY, SIDEBAR - 20, 20, 5, active ? accent : 0xFF262040);
-			g.drawString(font, c.label, px + 17, tabY + 6, active ? 0xFFFFFFFF : MUTED);
+			if (active || hover) Draw.round(g, px + 10, tabY, SIDEBAR - 20, 20, 7, active ? accent : 0xFF262040);
+			Draw.text(g, c.label, px + 17, tabY + 6, active ? 0xFFFFFFFF : MUTED);
 			tabY += 23;
 		}
 
-		Draw.round(g, px + 10, top + ph - 30, SIDEBAR - 20, 20, 5,
+		Draw.round(g, px + 10, top + ph - 30, SIDEBAR - 20, 20, 7,
 				Draw.inside(mouseX, mouseY, px + 10, top + ph - 30, SIDEBAR - 20, 20) ? 0xFF342C55 : 0xFF262040);
-		g.drawCenteredString(font, "Edytuj HUD", px + SIDEBAR / 2, top + ph - 24, TEXT);
+		Draw.centered(g, "Edytuj HUD", px + SIDEBAR / 2, top + ph - 24, TEXT);
 
-		g.drawString(font, category.label, px + SIDEBAR + 8, top + 11, TEXT);
+		Draw.text(g, category.label, px + SIDEBAR + 8, top + 11, TEXT);
 		g.fill(px + SIDEBAR + 8, top + 22, px + SIDEBAR + 28, top + 24, accent);
 
 		int cardX = px + SIDEBAR + 4;
@@ -86,15 +86,15 @@ public class MenuScreen extends Screen {
 		if (category == Module.Category.SETTINGS) {
 			for (Settings s : Settings.values()) {
 				card(g, mouseX, mouseY, cardX, y, cardW);
-				g.drawString(font, s.label, cardX + 9, y + 10, TEXT);
-				g.drawString(font, "< " + s.value() + " >", cardX + cardW - 17 - font.width(s.value()) , y + 10, accent);
+				Draw.text(g, s.label, cardX + 9, y + 10, TEXT);
+				Draw.text(g, "< " + s.value() + " >", cardX + cardW - 9 - Draw.width("< " + s.value() + " >"), y + 10, accent);
 				y += ROW;
 			}
 		} else {
 			for (Module m : modules()) {
 				card(g, mouseX, mouseY, cardX, y, cardW);
-				g.drawString(font, m.label, cardX + 9, y + 5, TEXT);
-				g.drawString(font, font.plainSubstrByWidth(m.description, cardW - 46), cardX + 9, y + 16, MUTED);
+				Draw.text(g, m.label, cardX + 9, y + 5, TEXT);
+				Draw.text(g, Draw.fit(m.description, cardW - 46), cardX + 9, y + 16, MUTED);
 				toggle(g, m, cardX + cardW - 32, y + 8);
 				y += ROW;
 			}
@@ -112,14 +112,14 @@ public class MenuScreen extends Screen {
 
 	private void card(GuiGraphics g, int mouseX, int mouseY, int x, int y, int w) {
 		boolean hover = Draw.inside(mouseX, mouseY, x, y, w, ROW - 4);
-		Draw.round(g, x, y, w, ROW - 4, 5, hover ? 0xFF241E3D : 0xFF1A1630);
+		Draw.round(g, x, y, w, ROW - 4, 8, hover ? 0xFF241E3D : 0xFF1A1630);
 	}
 
 	private void toggle(GuiGraphics g, Module m, int x, int y) {
 		float target = m.enabled ? 1 : 0;
 		float value = switches[m.ordinal()] += (target - switches[m.ordinal()]) * 0.3f;
 		Draw.round(g, x, y, 24, 12, 6, m.enabled ? Settings.accent() : 0xFF3A3452);
-		Draw.round(g, x + 2 + Math.round(12 * value), y + 2, 8, 8, 4, 0xFFFFFFFF);
+		Draw.round(g, x + 2 + 12 * value, y + 2, 8, 8, 4, 0xFFFFFFFF);
 	}
 
 	@Override

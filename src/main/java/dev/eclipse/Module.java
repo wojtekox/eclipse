@@ -33,6 +33,9 @@ public enum Module {
 	STATIC_FOV(Category.VISUAL, "Stały FOV", "Sprint i efekty nie zmieniają FOV", false),
 	NO_BOBBING(Category.VISUAL, "Bez kołysania", "Wyłącza view bobbing", false),
 
+	NICK_LOGO(Category.VISUAL, "Logo przy nicku", "Widoczne tylko u Ciebie (F5 i lista Tab)", true),
+	HITBOXES(Category.VISUAL, "Hitboxy", "To samo co F3+B", false),
+
 	// Utility
 	SPRINT(Category.UTILITY, "Toggle Sprint", "Automatyczny sprint", false),
 	DEATH_COORDS(Category.UTILITY, "Miejsce śmierci", "Wypisuje koordynaty na czacie", true),

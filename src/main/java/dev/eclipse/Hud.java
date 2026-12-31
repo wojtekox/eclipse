@@ -62,8 +62,8 @@ public final class Hud {
 
 		int w = width(m);
 		int h = height(m);
-		Draw.round(g, x, y, w, h, 3, Settings.hudBackground());
-		if (Settings.BAR.index == 0) g.fill(x, y + 3, x + 1, y + h - 3, Settings.accent());
+		Draw.round(g, x, y, w, h, 5, Settings.hudBackground());
+		if (Settings.BAR.index == 0) Draw.round(g, x, y + 3, 1.5F, h - 6, 0.75F, Settings.accent());
 
 		if (m == Module.WATERMARK) {
 			Draw.logo(g, x + 3, y + 2, 14);
@@ -96,7 +96,7 @@ public final class Hud {
 	}
 
 	private static void text(GuiGraphics g, String text, int x, int y, int color) {
-		g.drawString(Minecraft.getInstance().font, text, x, y, color, Settings.SHADOW.index == 0);
+		Draw.text(g, text, x, y, color);
 	}
 
 	private static void keystrokes(GuiGraphics g, int x, int y) {
@@ -107,25 +107,24 @@ public final class Hud {
 		key(g, o.keyRight, "D", x + 42, y + 21, 19);
 		key(g, o.keyAttack, "L " + Clicks.LEFT.perSecond(), x, y + 42, 30);
 		key(g, o.keyUse, "P " + Clicks.RIGHT.perSecond(), x + 31, y + 42, 30);
-		key(g, o.keyJump, "―――", x, y + 63, 61);
+		key(g, o.keyJump, "", x, y + 63, 61);
+		Draw.round(g, x + 18, y + 72, 25, 2, 1, TEXT);
 	}
 
 	private static void key(GuiGraphics g, KeyMapping key, String label, int x, int y, int w) {
 		boolean down = key.isDown();
-		Draw.round(g, x, y, w, 19, 3, down ? Settings.accent() : Settings.hudBackground());
-		var font = Minecraft.getInstance().font;
-		text(g, label, x + (w - font.width(label)) / 2, y + 6, TEXT);
+		Draw.round(g, x, y, w, 19, 5, down ? Settings.accent() : Settings.hudBackground());
+		Draw.centered(g, label, x + w / 2, y + 6, TEXT);
 	}
 
 	public static int width(Module m) {
-		var font = Minecraft.getInstance().font;
 		return switch (m) {
 			case KEYSTROKES -> 61;
-			case WATERMARK -> 27 + font.width("Eclipse");
+			case WATERMARK -> 27 + Draw.width("Eclipse");
 			case ARMOR, ITEM -> 52;
 			default -> {
 				int w = 0;
-				for (String line : lines(m)) w = Math.max(w, font.width(line));
+				for (String line : lines(m)) w = Math.max(w, Draw.width(line));
 				yield w + 10;
 			}
 		};

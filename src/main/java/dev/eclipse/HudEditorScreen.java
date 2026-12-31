@@ -23,10 +23,10 @@ public class HudEditorScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 		super.render(g, mouseX, mouseY, partialTick);
-		g.drawCenteredString(font, "Przeciągnij elementy. Prawy przycisk: reset. Esc: powrót", width / 2, height / 2 - 24, 0xFFF4F1FF);
+		Draw.centered(g, "Przeciągnij elementy. Prawy przycisk: reset. Esc: powrót", width / 2, height / 2 - 24, 0xFFF4F1FF);
 		for (Module m : Module.values()) {
 			if (!m.hud || !m.enabled) continue;
-			g.fill(Hud.left(m) - 1, Hud.top(m) - 1, Hud.left(m) + Hud.width(m) + 1, Hud.top(m) + Hud.height(m) + 1,
+			Draw.round(g, Hud.left(m) - 2, Hud.top(m) - 2, Hud.width(m) + 4, Hud.height(m) + 4, 6,
 					Settings.accent() & 0x60FFFFFF);
 			Hud.render(g, m);
 		}
