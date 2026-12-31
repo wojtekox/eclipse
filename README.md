@@ -7,7 +7,7 @@ Menu: prawy Shift (włączanie modułów i przeciąganie HUD-u myszką).
 1. Utwórz repozytorium i wgraj całą zawartość tego folderu (razem z `.github`).
 2. Zakładka **Actions** -> **build**. Po zielonym ptaszku pobierz artefakt `eclipse-jar`.
 
-## Budowanie na komputerze (JDK 21)
+## Budowanie na komputerze (JDK 25)
 Windows: `gradlew.bat build`, Linux/macOS: `./gradlew build`.
 Plik pojawi się w `build/libs/`.
 
