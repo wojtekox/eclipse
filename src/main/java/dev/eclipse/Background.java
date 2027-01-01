@@ -6,7 +6,7 @@ import java.util.Random;
 
 /** Animated night sky used behind the main menu and other menus. */
 public final class Background {
-	private static final float[][] STARS = new float[140][4];
+	private static final float[][] STARS = new float[90][4];
 
 	static {
 		Random random = new Random(7);
@@ -29,7 +29,7 @@ public final class Background {
 			float y = star[1] * height;
 			int alpha = (int) (60 + 150 * (0.5 + 0.5 * Math.sin(time * (0.5 + star[3] * 2) + star[2] * 20)));
 			float size = 0.5F + star[3];
-			Draw.round(g, x, y, size, size, size / 2, alpha << 24 | 0xE8E0FF);
+			g.fill((int) x, (int) y, (int) x + (size > 1 ? 2 : 1), (int) y + (size > 1 ? 2 : 1), alpha << 24 | 0xE8E0FF);
 		}
 	}
 }

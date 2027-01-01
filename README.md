@@ -17,6 +17,6 @@ Plik pojawi się w `build/libs/`.
 
 ## Instalacja
 1. Zainstaluj Fabric Loader dla 1.21.11 (fabricmc.net/use).
-2. Do folderu `mods` wrzuć `eclipse-8.0.0.jar` (nie `-sources`) oraz Fabric API dla 1.21.11.
+2. Do folderu `mods` wrzuć `eclipse-9.0.0.jar` (nie `-sources`) oraz Fabric API dla 1.21.11.
 
 Czcionka: Poppins (c) The Poppins Project Authors, SIL Open Font License 1.1 (assets/eclipse/font/OFL.txt).

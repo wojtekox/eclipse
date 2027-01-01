@@ -176,13 +176,23 @@ public final class Modrinth {
 		return out;
 	}
 
+	private static JsonObject cache;
+
+	/** Read only: copy before changing, then pass to write(). */
 	private static synchronized JsonObject record() {
+		if (cache != null) return cache;
+		cache = new JsonObject();
 		try {
-			if (Files.exists(RECORD)) return JsonParser.parseString(Files.readString(RECORD)).getAsJsonObject();
+			if (Files.exists(RECORD)) cache = JsonParser.parseString(Files.readString(RECORD)).getAsJsonObject();
 		} catch (IOException | RuntimeException e) {
 			EclipseClient.LOGGER.warn("Nie udalo sie wczytac listy z Modrinth", e);
 		}
-		return new JsonObject();
+		return cache;
+	}
+
+	private static synchronized void write(JsonObject record) throws IOException {
+		Files.writeString(RECORD, record.toString());
+		cache = record;
 	}
 
 	/** The installed file of a project, or null. */
@@ -198,9 +208,9 @@ public final class Modrinth {
 		Path file = installed(projectId, type);
 		boolean now = file == null || delete(file);
 		synchronized (Modrinth.class) {
-			JsonObject record = record();
+			JsonObject record = record().deepCopy();
 			record.remove(projectId);
-			Files.writeString(RECORD, record.toString());
+			write(record);
 		}
 		return now;
 	}
@@ -268,13 +278,13 @@ public final class Modrinth {
 			Files.deleteIfExists(temp);
 		}
 		synchronized (Modrinth.class) {
-			JsonObject record = record();
+			JsonObject record = record().deepCopy();
 			JsonObject entry = new JsonObject();
 			entry.addProperty("file", name);
 			entry.addProperty("title", info.title());
 			if (info.icon() != null) entry.addProperty("icon", info.icon());
 			record.add(projectId, entry);
-			Files.writeString(RECORD, record.toString());
+			write(record);
 		}
 		return 1;
 	}

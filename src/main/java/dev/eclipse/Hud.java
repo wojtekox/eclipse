@@ -147,7 +147,20 @@ public final class Hud {
 		};
 	}
 
+	private static final List<List<String>> CACHE = new ArrayList<>(java.util.Collections.nCopies(Module.values().length, null));
+	private static final long[] BUILT = new long[Module.values().length];
+
 	private static List<String> lines(Module m) {
+		int i = m.ordinal();
+		long now = System.currentTimeMillis();
+		if (CACHE.get(i) == null || now - BUILT[i] > 100 || Minecraft.getInstance().player == null) {
+			CACHE.set(i, build(m));
+			BUILT[i] = now;
+		}
+		return CACHE.get(i);
+	}
+
+	private static List<String> build(Module m) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		Level level = mc.level;
