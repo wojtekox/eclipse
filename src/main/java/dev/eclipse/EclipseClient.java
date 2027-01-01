@@ -51,6 +51,9 @@ public class EclipseClient implements ClientModInitializer {
 					"key.eclipse.toggle." + m.name().toLowerCase(), InputConstants.Type.KEYSYM,
 					InputConstants.UNKNOWN.getValue(), category));
 		}
+		KeyMapping play = spotifyKey("play", category);
+		KeyMapping next = spotifyKey("next", category);
+		KeyMapping previous = spotifyKey("previous", category);
 		Combat.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -63,6 +66,9 @@ public class EclipseClient implements ClientModInitializer {
 					}
 				}
 			}
+			while (play.consumeClick()) Spotify.press(Spotify.PLAY_PAUSE);
+			while (next.consumeClick()) Spotify.press(Spotify.NEXT);
+			while (previous.consumeClick()) Spotify.press(Spotify.PREVIOUS);
 			Combat.tick(mc);
 			Theme.tick(mc);
 			while (menuKey.consumeClick()) {
@@ -83,5 +89,10 @@ public class EclipseClient implements ClientModInitializer {
 				mc.options.save();
 			}
 		});
+	}
+
+	private static KeyMapping spotifyKey(String name, KeyMapping.Category category) {
+		return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.eclipse.spotify." + name,
+				InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
 	}
 }

@@ -68,6 +68,10 @@ public final class Hud {
 		if (m == Module.WATERMARK) {
 			Draw.logo(g, x + 3, y + 2, 14);
 			text(g, "Eclipse", x + 21, y + 5, Settings.accent());
+		} else if (m == Module.SPOTIFY) {
+			Draw.round(g, x + 6, y + 9, 8, 8, 4, Spotify.playing() ? 0xFF1ED760 : 0xFF6E6A80);
+			text(g, Draw.fit(Spotify.title(), 130), x + 19, y + 4, TEXT);
+			text(g, Draw.fit(Spotify.artist(), 130), x + 19, y + 15, 0xFF9C95B5);
 		} else if (m == Module.ARMOR) {
 			int row = y + 2;
 			for (EquipmentSlot slot : ARMOR) {
@@ -122,6 +126,8 @@ public final class Hud {
 			case KEYSTROKES -> 61;
 			case WATERMARK -> 27 + Draw.width("Eclipse");
 			case ARMOR, ITEM -> 52;
+			case SPOTIFY -> 25 + Math.max(Draw.width(Draw.fit(Spotify.title(), 130)),
+					Draw.width(Draw.fit(Spotify.artist(), 130)));
 			default -> {
 				int w = 0;
 				for (String line : lines(m)) w = Math.max(w, Draw.width(line));
@@ -135,6 +141,7 @@ public final class Hud {
 			case KEYSTROKES -> 82;
 			case WATERMARK -> 18;
 			case ARMOR -> 70;
+			case SPOTIFY -> 27;
 			case ITEM -> 20;
 			default -> lines(m).size() * 10 + 4;
 		};

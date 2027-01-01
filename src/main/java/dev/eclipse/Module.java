@@ -27,6 +27,8 @@ public enum Module {
 	REACH(Category.HUD, "Zasięg", "Odległość ostatniego ciosu", false, 90, 116),
 	COMBO(Category.HUD, "Combo", "Ciosy z rzędu bez otrzymania obrażeń", false, 90, 132),
 
+	SPOTIFY(Category.HUD, "Spotify", "Aktualna piosenka (Windows)", true, 4, 250),
+
 	// Visuals
 	ZOOM(Category.VISUAL, "Zoom", "Przytrzymaj C", true),
 	SMOOTH_ZOOM(Category.VISUAL, "Płynny zoom", "Animacja przybliżania", true),
@@ -40,6 +42,8 @@ public enum Module {
 	HITBOXES(Category.VISUAL, "Hitboxy", "To samo co F3+B", false),
 
 	MENU(Category.VISUAL, "Menu Eclipse", "Nowe menu główne i tło menu", true),
+
+	CUSTOM_SKY(Category.VISUAL, "Własne niebo", "Styl wybierzesz w Ustawieniach", false),
 
 	// Utility
 	SPRINT(Category.UTILITY, "Toggle Sprint", "Automatyczny sprint", false),

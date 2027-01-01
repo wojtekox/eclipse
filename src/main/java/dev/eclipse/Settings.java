@@ -8,6 +8,7 @@ public enum Settings {
 	BAR("Kolorowy pasek HUD", 0, "Tak", "Nie"),
 	ZOOM("Siła zoomu", 1, "2x", "4x", "6x", "10x"),
 	CROSSHAIR("Kształt celownika", 0, "Krzyż", "Kropka", "Krąg"),
+	SKY("Styl nieba", 1, "Gradient", "Galaktyka", "Zorza", "Zaćmienie"),
 	HIT("Kolor trafienia", 0, "Zwykły", "Akcent", "Biały", "Zielony", "Niebieski");
 
 	/** Used when the accent is set to "Własny". */

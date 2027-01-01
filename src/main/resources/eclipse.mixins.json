@@ -12,7 +12,8 @@
 		"OverlayTextureAccessor",
 		"LoadingOverlayMixin",
 		"TabOverlayMixin",
-		"GuiGraphicsMixin"
+		"GuiGraphicsMixin",
+		"SkyRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -223,6 +223,8 @@ public class MenuScreen extends Screen {
 	private static Item icon(Module m) {
 		return switch (m) {
 			case WATERMARK -> Items.ENDER_EYE;
+			case SPOTIFY -> Items.JUKEBOX;
+			case CUSTOM_SKY -> Items.NETHER_STAR;
 			case FPS -> Items.REDSTONE;
 			case COORDS -> Items.COMPASS;
 			case PING -> Items.ENDER_PEARL;

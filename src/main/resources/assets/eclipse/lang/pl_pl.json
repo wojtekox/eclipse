@@ -36,5 +36,10 @@
 	"key.eclipse.toggle.menu": "Przełącz: Menu Eclipse",
 	"key.eclipse.toggle.sprint": "Przełącz: Toggle Sprint",
 	"key.eclipse.toggle.death_coords": "Przełącz: Miejsce śmierci",
-	"key.eclipse.toggle.durability_warning": "Przełącz: Alarm wytrzymałości"
+	"key.eclipse.toggle.durability_warning": "Przełącz: Alarm wytrzymałości",
+	"key.eclipse.toggle.spotify": "Przełącz: Spotify",
+	"key.eclipse.toggle.custom_sky": "Przełącz: Własne niebo",
+	"key.eclipse.spotify.play": "Spotify: play / pauza",
+	"key.eclipse.spotify.next": "Spotify: następny",
+	"key.eclipse.spotify.previous": "Spotify: poprzedni"
 }
