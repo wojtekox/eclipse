@@ -1,0 +1,122 @@
+<Window x:Class="EclipseLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Eclipse Launcher" Width="1040" Height="660" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen">
+    <Border x:Name="Shell" CornerRadius="18" BorderBrush="#4A3F78" BorderThickness="1">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#08060F" Offset="0"/>
+                <GradientStop Color="#160F2E" Offset="0.65"/>
+                <GradientStop Color="#2A1650" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Canvas x:Name="Stars" ClipToBounds="True" IsHitTestVisible="False"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="210"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+
+                <Border Background="#99100D1C" CornerRadius="18,0,0,18">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,26,0,18">
+                            <Image Source="Assets/logo.png" Width="72" Height="72" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock Text="E C L I P S E" HorizontalAlignment="Center" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="VersionLabel" DockPanel.Dock="Bottom" Margin="20,0,0,14" FontSize="11" Foreground="{StaticResource Muted}"/>
+                        <StackPanel x:Name="Navigation">
+                            <Button Style="{StaticResource Nav}" Content="Start" Tag="Home" Click="Navigate"/>
+                            <Button Style="{StaticResource Nav}" Content="Mody (Modrinth)" Tag="Mods" Click="Navigate"/>
+                            <Button Style="{StaticResource Nav}" Content="Zainstalowane" Tag="Installed" Click="Navigate"/>
+                            <Button Style="{StaticResource Nav}" Content="Nowości" Tag="News" Click="Navigate"/>
+                            <Button Style="{StaticResource Nav}" Content="Ustawienia" Tag="Options" Click="Navigate"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <DockPanel Grid.Column="1" Background="Transparent">
+                    <Grid DockPanel.Dock="Top" Height="44" Background="Transparent" MouseLeftButtonDown="Drag">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,10,0">
+                            <Button Content="—" Background="Transparent" Padding="12,3" Click="Minimize"/>
+                            <Button Content="✕" Background="Transparent" Padding="12,3" Click="CloseWindow"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="30,0,30,24">
+                        <Grid x:Name="Home">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,110">
+                                <Grid>
+                                    <Ellipse x:Name="Glow" Width="210" Height="210" Opacity="0.55" RenderTransformOrigin="0.5,0.5">
+                                        <Ellipse.Fill>
+                                            <RadialGradientBrush>
+                                                <GradientStop Color="#FF9B6BFF" Offset="0.35"/>
+                                                <GradientStop Color="#009B6BFF" Offset="1"/>
+                                            </RadialGradientBrush>
+                                        </Ellipse.Fill>
+                                        <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+                                    </Ellipse>
+                                    <Image Source="Assets/logo.png" Width="150" Height="150" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Grid>
+                                <TextBlock Text="Eclipse Client" FontSize="34" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="Subtitle" Text="Sprawdzam wersje…" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Border VerticalAlignment="Bottom" Background="{StaticResource Card}" CornerRadius="16" Padding="18">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="230"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox x:Name="Versions" Height="46" Margin="0,0,14,0" SelectionChanged="VersionChanged"/>
+                                        <Button x:Name="PlayButton" Grid.Column="1" Content="▶  GRAJ" FontSize="19" Background="{StaticResource Accent}" Click="Play" IsEnabled="False"/>
+                                    </Grid>
+                                    <ProgressBar x:Name="Progress" Height="5" Margin="0,14,0,6" Maximum="100" Background="#2A2446" Foreground="{StaticResource Accent}" BorderThickness="0"/>
+                                    <TextBlock x:Name="Status" Text=" " FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <DockPanel x:Name="Mods" Visibility="Collapsed">
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{StaticResource Card}" CornerRadius="10" Padding="10,7">
+                                    <TextBox x:Name="Query" Background="Transparent" BorderThickness="0" Foreground="#F4F1FF" CaretBrush="White" FontSize="15" KeyDown="QueryKey"/>
+                                </Border>
+                                <Button Grid.Column="1" Content="Szukaj" Margin="10,0,0,0" Background="{StaticResource Accent}" Click="SearchClick"/>
+                            </Grid>
+                            <TextBlock x:Name="ModStatus" DockPanel.Dock="Bottom" Margin="0,8,0,0" Foreground="{StaticResource Muted}"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Results"/></ScrollViewer>
+                        </DockPanel>
+
+                        <DockPanel x:Name="Installed" Visibility="Collapsed">
+                            <Button DockPanel.Dock="Bottom" Content="Otwórz folder modów" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OpenMods"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Files"/></ScrollViewer>
+                        </DockPanel>
+
+                        <ScrollViewer x:Name="News" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="Releases"/>
+                        </ScrollViewer>
+
+                        <StackPanel x:Name="Options" Visibility="Collapsed">
+                            <Border Background="{StaticResource Card}" CornerRadius="14" Padding="18">
+                                <StackPanel>
+                                    <TextBlock x:Name="RamLabel" FontSize="16"/>
+                                    <Slider x:Name="Ram" Minimum="2" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,10,0,0" ValueChanged="RamChanged"/>
+                                </StackPanel>
+                            </Border>
+                            <CheckBox x:Name="CloseAfter" Content="Zamknij launcher Eclipse po kliknięciu Graj" Foreground="#F4F1FF" Margin="4,16,0,0" Click="OptionChanged"/>
+                            <Button Content="Otwórz folder gry" HorizontalAlignment="Left" Margin="0,16,0,0" Click="OpenGame"/>
+                            <TextBlock Margin="4,20,0,0" TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                                       Text="Eclipse ma osobny folder gry (.minecraft\eclipse), więc nie miesza się z innymi modami. Logowanie odbywa się w oficjalnym launcherze Minecraft. Eclipse nie jest produktem Mojang ani Microsoft."/>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

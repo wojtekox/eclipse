@@ -14,3 +14,55 @@ jobs:
         with:
           name: eclipse-jar
           path: build/libs/
+
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: dotnet build launcher -c Release -o out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eclipse-launcher
+          path: out/EclipseLauncher.exe
+
+  release:
+    needs: [build, launcher]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep '^version=' gradle.properties | cut -d= -f2)
+          game=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          cp "dist/eclipse-jar/eclipse-$version.jar" "eclipse-mc$game.jar"
+          git log -1 --format=%s > notes.txt
+          gh release create "v$version-$GITHUB_RUN_NUMBER" "eclipse-mc$game.jar" dist/eclipse-launcher/EclipseLauncher.exe \
+            --title "Eclipse $version" --notes-file notes.txt --latest
+
+  test-launcher:
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: eclipse-launcher
+      - name: Install into an empty folder
+        shell: pwsh
+        run: |
+          $p = Start-Process .\EclipseLauncher.exe -ArgumentList '--selftest', "$env:RUNNER_TEMP\mc" -Wait -PassThru
+          Get-Content "$env:RUNNER_TEMP\mc\selftest.log"
+          exit $p.ExitCode
+      - name: Picture of the window
+        shell: pwsh
+        run: |
+          Start-Process .\EclipseLauncher.exe -ArgumentList '--screenshot', "$env:RUNNER_TEMP\shot.jpg" -Wait
+          "@@SHOT"
+          [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:RUNNER_TEMP\shot.jpg"))
