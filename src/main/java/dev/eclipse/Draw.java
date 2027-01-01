@@ -64,7 +64,7 @@ public final class Draw {
 		g.pose().translate(x, y);
 		g.pose().scale(size / 64.0F, size / 64.0F);
 		int index = module.ordinal();
-		g.blit(RenderPipelines.GUI_TEXTURED, ICONS, 0, 0, index % 8 * 64, index / 8 * 64, 64, 64, 64, 64, 512, 512, color);
+		g.blit(RenderPipelines.GUI_TEXTURED, ICONS, 0, 0, index % 8 * 64, index / 8 * 64, 64, 64, 64, 64, 512, 1024, color);
 		g.pose().popMatrix();
 	}
 

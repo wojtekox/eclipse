@@ -22,6 +22,80 @@ public final class Features {
 	private static boolean dead;
 	private static boolean hitboxes;
 	private static int warningCooldown;
+	public static int deaths;
+	private static int alertCooldown;
+	private static boolean wasFull;
+	private static long nextBreak = System.currentTimeMillis() + 3_600_000;
+	private static long watchStart;
+	private static long watchTotal;
+	private static boolean overridingWeather;
+	private static float realRain;
+	private static float realThunder;
+
+	/** Start, stop, reset with one key. */
+	public static void pressStopwatch() {
+		if (watchStart != 0) {
+			watchTotal += System.currentTimeMillis() - watchStart;
+			watchStart = 0;
+		} else if (watchTotal != 0) {
+			watchTotal = 0;
+		} else {
+			watchStart = System.currentTimeMillis();
+		}
+	}
+
+	public static long stopwatch() {
+		return watchTotal + (watchStart == 0 ? 0 : System.currentTimeMillis() - watchStart);
+	}
+
+	public static String weather(Minecraft mc) {
+		float rain = overridingWeather ? realRain : mc.level.getRainLevel(1);
+		float thunder = overridingWeather ? realThunder : mc.level.getThunderLevel(1);
+		return thunder > 0.5F ? "burza" : rain > 0.2F ? "deszcz" : "czysto";
+	}
+
+	private static void weatherOverride(Minecraft mc) {
+		if (mc.level == null) {
+			overridingWeather = false;
+			return;
+		}
+		if (Module.CLEAR_WEATHER.enabled) {
+			float rain = mc.level.getRainLevel(1);
+			float thunder = mc.level.getThunderLevel(1);
+			// A value other than zero means that the server has sent new weather.
+			if (!overridingWeather || rain > 0) realRain = rain;
+			if (!overridingWeather || thunder > 0) realThunder = thunder;
+			overridingWeather = true;
+			mc.level.setRainLevel(0);
+			mc.level.setThunderLevel(0);
+		} else if (overridingWeather) {
+			overridingWeather = false;
+			mc.level.setRainLevel(realRain);
+			mc.level.setThunderLevel(realThunder);
+		}
+	}
+
+	private static void alerts(LocalPlayer player) {
+		boolean full = player.getInventory().getFreeSlot() == -1;
+		if (Module.FULL_INVENTORY.enabled && full && !wasFull) alert(player, "§eEkwipunek jest pełny");
+		wasFull = full;
+		if (Module.BREAK_REMINDER.enabled && System.currentTimeMillis() > nextBreak) {
+			player.displayClientMessage(Component.literal("§d[Eclipse]§r Grasz już długo, zrób krótką przerwę."), false);
+			nextBreak = System.currentTimeMillis() + 3_600_000;
+		}
+		if (alertCooldown > 0) {
+			alertCooldown--;
+		} else if (Module.HEALTH_WARNING.enabled && !player.isDeadOrDying() && player.getHealth() <= 6) {
+			alert(player, "§cMało życia!");
+		} else if (Module.HUNGER_WARNING.enabled && player.getFoodData().getFoodLevel() <= 6) {
+			alert(player, "§6Zjedz coś");
+		}
+	}
+
+	private static void alert(LocalPlayer player, String text) {
+		player.displayClientMessage(Component.literal(text), true);
+		alertCooldown = 100;
+	}
 
 	private Features() {
 	}
@@ -56,8 +130,11 @@ public final class Features {
 		}
 		sprinting = want;
 
+		weatherOverride(mc);
+
 		LocalPlayer player = mc.player;
 		if (player == null) return;
+		alerts(player);
 
 		boolean isDead = player.isDeadOrDying();
 		if (isDead && !dead && Module.DEATH_COORDS.enabled) {
@@ -65,6 +142,7 @@ public final class Features {
 			player.displayClientMessage(Component.literal(
 					"§d[Eclipse]§r Zginąłeś na: " + p.getX() + " " + p.getY() + " " + p.getZ()), false);
 		}
+		if (isDead && !dead) deaths++;
 		dead = isDead;
 
 		if (warningCooldown > 0) warningCooldown--;

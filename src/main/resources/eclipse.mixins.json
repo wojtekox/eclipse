@@ -13,7 +13,9 @@
 		"LoadingOverlayMixin",
 		"TabOverlayMixin",
 		"GuiGraphicsMixin",
-		"SkyRendererMixin"
+		"SkyRendererMixin",
+		"ScreenEffectMixin",
+		"ScreenAnimationMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

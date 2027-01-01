@@ -66,10 +66,39 @@ ICONS = {
     "SPRINT": lambda d: (line(d, (4, 5), (11, 12), (4, 19), w=2.8), line(d, (13, 5), (20, 12), (13, 19), w=2.8)),
     "DEATH_COORDS": lambda d: (dot(d, 12, 10, 8.5), rect(d, 7.5, 14, 16.5, 21, 2, fill=W), dot(d, 8.8, 10.5, 2.4, CLEAR), dot(d, 15.2, 10.5, 2.4, CLEAR)),
     "DURABILITY_WARNING": lambda d: (line(d, (12, 3), (22, 20), (2, 20), (12, 3)), line(d, (12, 9), (12, 14)), dot(d, 12, 17, 1.3)),
+    "COMPASS": lambda d: (ring(d, 12, 13, 8), poly(d, (12, 7), (15, 15), (12, 13), (9, 15)), line(d, (10, 2), (14, 2))),
+    "ANGLE": lambda d: (line(d, (4, 20), (20, 20)), line(d, (4, 20), (15, 5)), arc(d, 4, 20, 9, 305, 360)),
+    "BLOCK": lambda d: (line(d, (12, 3), (20, 7), (20, 17), (12, 21), (4, 17), (4, 7), (12, 3)), line(d, (4, 7), (12, 11), (20, 7)), line(d, (12, 11), (12, 21))),
+    "HEALTH": heart,
+    "FOOD": lambda d: (dot(d, 10, 10, 7), line(d, (13, 13), (19, 19), w=3.4), dot(d, 20, 18, 2), dot(d, 18, 20, 2)),
+    "XP": lambda d: (ring(d, 12, 12, 9), poly(d, (12, 6), (16, 12), (12, 18), (8, 12))),
+    "ELYTRA": lambda d: (poly(d, (11, 4), (3, 8), (2, 20), (7, 15), (11, 17)), poly(d, (13, 4), (21, 8), (22, 20), (17, 15), (13, 17))),
+    "HELD_COUNT": lambda d: (rect(d, 3, 9, 15, 21), line(d, (8, 5), (19, 5), (19, 16))),
+    "PEARLS": lambda d: (ring(d, 12, 12, 9), dot(d, 12, 12, 4)),
+    "APPLES": lambda d: (dot(d, 9, 14, 6), dot(d, 15, 14, 6), line(d, (12, 8), (14, 3))),
+    "DATE": lambda d: (rect(d, 3, 5, 21, 21), line(d, (3, 10), (21, 10)), line(d, (8, 2), (8, 6)), line(d, (16, 2), (16, 6)), dot(d, 12, 15.5, 2)),
+    "STOPWATCH": lambda d: (ring(d, 12, 14, 8), line(d, (12, 14), (12, 10)), line(d, (9, 2), (15, 2)), line(d, (12, 2), (12, 6))),
+    "CHUNK": lambda d: [line(d, (p, 3), (p, 21), w=1.6) or line(d, (3, p), (21, p), w=1.6) for p in (3, 9, 15, 21)],
+    "DEATHS": lambda d: (line(d, (7, 21), (7, 9)), arc(d, 12, 9, 5, 180, 360), line(d, (17, 9), (17, 21)), line(d, (4, 21), (20, 21)), line(d, (12, 8), (12, 15)), line(d, (10, 10), (14, 10))),
+    "ENTITIES": lambda d: (dot(d, 8, 8, 4), dot(d, 17, 10, 3), rect(d, 3, 13, 13, 21, 4, fill=W), rect(d, 14, 14, 21, 21, 3, fill=W)),
+    "WEATHER": lambda d: (dot(d, 8, 11, 4), dot(d, 14, 9, 5), rect(d, 4, 10, 20, 15, 2, fill=W), line(d, (8, 18), (7, 21)), line(d, (13, 18), (12, 21)), line(d, (18, 18), (17, 21))),
+    "MOON": lambda d: (dot(d, 12, 12, 9), dot(d, 16, 9, 8, CLEAR)),
+    "LOW_FIRE": lambda d: (poly(d, (12, 3), (18, 12), (17, 17), (12, 19), (7, 17), (6, 12), (9, 9), (10, 12)), line(d, (4, 22), (20, 22))),
+    "CLEAR_WEATHER": lambda d: (sun(d, 3.5), line(d, (3, 21), (21, 3), w=2.4)),
+    "HIDE_SCOREBOARD": lambda d: (rect(d, 10, 4, 21, 20), line(d, (13, 9), (18, 9)), line(d, (13, 14), (18, 14)), line(d, (3, 21), (21, 3), w=2.4)),
+    "HIDE_BOSSBAR": lambda d: (rect(d, 2, 5, 22, 10), line(d, (4, 21), (20, 13), w=2.4)),
+    "HIDE_EFFECTS": lambda d: (eye(d), line(d, (4, 20), (20, 4), w=2.4)),
+    "HIT_MARKER": lambda d: [line(d, a, b, w=2.4) for a, b in (((4, 4), (9, 9)), ((20, 4), (15, 9)), ((4, 20), (9, 15)), ((20, 20), (15, 15)))],
+    "SCREEN_ANIMATION": lambda d: (rect(d, 7, 7, 17, 17), line(d, (3, 8), (3, 3), (8, 3)), line(d, (16, 21), (21, 21), (21, 16))),
+    "HUD_ANIMATION": lambda d: (rect(d, 10, 6, 22, 18), line(d, (2, 8), (7, 8)), line(d, (2, 12), (6, 12)), line(d, (2, 16), (7, 16))),
+    "HEALTH_WARNING": lambda d: (heart(d), line(d, (12, 8), (12, 13), w=2.4) , dot(d, 12, 16.5, 1.4, CLEAR)),
+    "HUNGER_WARNING": lambda d: (line(d, (7, 3), (7, 21)), line(d, (4, 3), (4, 9), (10, 9), (10, 3)), line(d, (17, 3), (17, 21)), arc(d, 17, 9, 3.5, 90, 270)),
+    "FULL_INVENTORY": lambda d: (rect(d, 3, 7, 21, 21), arc(d, 12, 7, 4, 180, 360), dot(d, 12, 14, 3)),
+    "BREAK_REMINDER": lambda d: (rect(d, 4, 10, 16, 20, 3), arc(d, 16, 14, 3.5, 270, 450), line(d, (8, 3), (8, 6)), line(d, (12, 3), (12, 6))),
 }
 
 names = re.findall(r"^\t([A-Z_]+)\(Category\.", open("src/main/java/dev/eclipse/Module.java").read(), re.M)
-atlas = Image.new("RGBA", (512, 512), (255, 255, 255, 0))
+atlas = Image.new("RGBA", (512, 1024), (255, 255, 255, 0))
 for i, name in enumerate(names):
     big = Image.new("RGBA", (256, 256), (255, 255, 255, 0))
     ICONS[name](ImageDraw.Draw(big))

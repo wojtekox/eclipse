@@ -40,6 +40,10 @@ public final class Config {
 			m.enabled = o.get("enabled").getAsBoolean();
 			m.x = o.get("x").getAsInt();
 			m.y = o.get("y").getAsInt();
+			m.scale = choice(o, "scale", Style.NORMAL_SCALE, Style.SCALES.length);
+			m.color = choice(o, "color", 0, Style.COLOR_NAMES.length);
+			m.background = choice(o, "background", 0, Style.BACKGROUND_NAMES.length);
+			m.bar = choice(o, "bar", 0, Style.BAR_NAMES.length);
 		}
 		JsonObject settings = root.getAsJsonObject("settings");
 		if (settings != null) {
@@ -50,6 +54,10 @@ public final class Config {
 		if (root.has("custom")) Settings.custom = 0xFF000000 | root.get("custom").getAsInt();
 	}
 
+	private static int choice(JsonObject o, String key, int fallback, int size) {
+		return o.has(key) ? Math.floorMod(o.get(key).getAsInt(), size) : fallback;
+	}
+
 	private static JsonObject snapshot() {
 		JsonObject root = new JsonObject();
 		for (Module m : Module.values()) {
@@ -57,6 +65,10 @@ public final class Config {
 			o.addProperty("enabled", m.enabled);
 			o.addProperty("x", m.x);
 			o.addProperty("y", m.y);
+			o.addProperty("scale", m.scale);
+			o.addProperty("color", m.color);
+			o.addProperty("background", m.background);
+			o.addProperty("bar", m.bar);
 			root.add(m.name(), o);
 		}
 		JsonObject settings = new JsonObject();

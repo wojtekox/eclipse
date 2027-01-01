@@ -23,10 +23,10 @@ public class HudEditorScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 		super.render(g, mouseX, mouseY, partialTick);
-		Draw.centered(g, "Przeciągnij elementy. Prawy przycisk: reset. Esc: powrót", width / 2, height / 2 - 24, 0xFFF4F1FF);
+		Draw.centered(g, "Przeciągnij elementy. Kółko: rozmiar. Prawy: reset. Esc: powrót", width / 2, height / 2 - 24, 0xFFF4F1FF);
 		for (Module m : Module.values()) {
 			if (!m.hud || !m.enabled) continue;
-			Draw.round(g, Hud.left(m) - 2, Hud.top(m) - 2, Hud.width(m) + 4, Hud.height(m) + 4, 6,
+			Draw.round(g, Hud.left(m) - 2, Hud.top(m) - 2, Hud.scaledWidth(m) + 4, Hud.scaledHeight(m) + 4, 6,
 					Settings.accent() & 0x60FFFFFF);
 			Hud.render(g, m);
 		}
@@ -36,7 +36,7 @@ public class HudEditorScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		for (Module m : Module.values()) {
 			if (!m.hud || !m.enabled) continue;
-			if (!Draw.inside(event.x(), event.y(), Hud.left(m), Hud.top(m), Hud.width(m), Hud.height(m))) continue;
+			if (!Draw.inside(event.x(), event.y(), Hud.left(m), Hud.top(m), Hud.scaledWidth(m), Hud.scaledHeight(m))) continue;
 			if (event.button() == 1) {
 				m.resetPosition();
 			} else {
@@ -50,10 +50,21 @@ public class HudEditorScreen extends Screen {
 	}
 
 	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		for (Module m : Module.values()) {
+			if (!m.hud || !m.enabled) continue;
+			if (!Draw.inside(mouseX, mouseY, Hud.left(m), Hud.top(m), Hud.scaledWidth(m), Hud.scaledHeight(m))) continue;
+			m.scale = Math.max(0, Math.min(Style.SCALES.length - 1, m.scale + (scrollY > 0 ? 1 : -1)));
+			return true;
+		}
+		return false;
+	}
+
+	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
 		if (dragged == null) return super.mouseDragged(event, deltaX, deltaY);
-		dragged.x = Math.max(0, Math.min((int) event.x() - offsetX, width - Hud.width(dragged)));
-		dragged.y = Math.max(0, Math.min((int) event.y() - offsetY, height - Hud.height(dragged)));
+		dragged.x = Math.max(0, Math.min((int) event.x() - offsetX, width - Hud.scaledWidth(dragged)));
+		dragged.y = Math.max(0, Math.min((int) event.y() - offsetY, height - Hud.scaledHeight(dragged)));
 		return true;
 	}
 

@@ -44,6 +44,12 @@ public class EclipseClient implements ClientModInitializer {
 			else vanilla.render(graphics, delta);
 		});
 
+		hideable(VanillaHudElements.SCOREBOARD, Module.HIDE_SCOREBOARD);
+		hideable(VanillaHudElements.BOSS_BAR, Module.HIDE_BOSSBAR);
+		hideable(VanillaHudElements.STATUS_EFFECTS, Module.HIDE_EFFECTS);
+		KeyMapping stopwatch = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.eclipse.stopwatch",
+				InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+
 		// Unbound by default, can be set under Options > Controls.
 		KeyMapping[] toggles = new KeyMapping[Module.values().length];
 		for (Module m : Module.values()) {
@@ -69,6 +75,7 @@ public class EclipseClient implements ClientModInitializer {
 			while (play.consumeClick()) Spotify.press(Spotify.PLAY_PAUSE);
 			while (next.consumeClick()) Spotify.press(Spotify.NEXT);
 			while (previous.consumeClick()) Spotify.press(Spotify.PREVIOUS);
+			while (stopwatch.consumeClick()) Features.pressStopwatch();
 			Combat.tick(mc);
 			Theme.tick(mc);
 			while (menuKey.consumeClick()) {
@@ -88,6 +95,12 @@ public class EclipseClient implements ClientModInitializer {
 				Features.setGamma(mc, 1.0);
 				mc.options.save();
 			}
+		});
+	}
+
+	private static void hideable(Identifier element, Module hidden) {
+		HudElementRegistry.replaceElement(element, vanilla -> (graphics, delta) -> {
+			if (!hidden.enabled) vanilla.render(graphics, delta);
 		});
 	}
 

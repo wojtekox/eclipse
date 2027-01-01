@@ -5,6 +5,8 @@ import com.sun.jna.Pointer;
 import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.win32.StdCallLibrary;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -23,6 +25,11 @@ public final class Spotify {
 	private static volatile boolean playing;
 	private static Thread thread;
 	private static volatile long lastUsed;
+	private static Process timeline;
+	private static volatile long timelinePosition;
+	private static volatile long timelineDuration;
+	private static volatile long timelineStamp;
+	private static volatile boolean timelinePlaying;
 
 	private interface User32 extends StdCallLibrary {
 		interface WindowCallback extends StdCallCallback {
@@ -59,6 +66,68 @@ public final class Spotify {
 		return playing;
 	}
 
+	/** Length of the song in milliseconds, 0 when Windows does not tell. */
+	public static long duration() {
+		watch();
+		return timelineDuration;
+	}
+
+	public static long position() {
+		long at = timelinePosition + (timelinePlaying ? System.currentTimeMillis() - timelineStamp : 0);
+		return Math.max(0, Math.min(at, timelineDuration));
+	}
+
+	/**
+	 * Windows knows the position of the song; a small hidden PowerShell script
+	 * prints it once a second and ends together with the game.
+	 */
+	private static synchronized void startTimeline() {
+		if (timeline != null) return;
+		try (var script = Spotify.class.getResourceAsStream("/assets/eclipse/spotify.ps1")) {
+			if (script == null) return;
+			String code = new String(script.readAllBytes(), StandardCharsets.UTF_8)
+					.replace("__PID__", Long.toString(ProcessHandle.current().pid()));
+			Process process = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", code)
+					.redirectError(ProcessBuilder.Redirect.DISCARD).start();
+			timeline = process;
+			Thread reader = new Thread(() -> {
+				try (var lines = process.inputReader(StandardCharsets.UTF_8)) {
+					for (String line = lines.readLine(); line != null; line = lines.readLine()) parse(line);
+				} catch (IOException e) {
+					EclipseClient.LOGGER.debug("Koniec odczytu postepu", e);
+				}
+				timelineDuration = 0;
+			}, "eclipse-spotify-timeline");
+			reader.setDaemon(true);
+			reader.start();
+		} catch (IOException e) {
+			EclipseClient.LOGGER.warn("Nie udalo sie odczytac postepu utworu", e);
+		}
+	}
+
+	private static synchronized void stopTimeline() {
+		if (timeline == null) return;
+		timeline.destroy();
+		timeline = null;
+		timelineDuration = 0;
+	}
+
+	private static void parse(String line) {
+		String[] parts = line.split(";");
+		if (parts.length != 4) {
+			timelineDuration = 0;
+			return;
+		}
+		try {
+			timelinePosition = Long.parseLong(parts[0]);
+			timelinePlaying = parts[2].equals("Playing");
+			timelineStamp = System.currentTimeMillis() - Math.max(0, Long.parseLong(parts[3]));
+			timelineDuration = Long.parseLong(parts[1]);
+		} catch (NumberFormatException e) {
+			timelineDuration = 0;
+		}
+	}
+
 	public static void press(int key) {
 		if (!WINDOWS) return;
 		try {
@@ -80,7 +149,12 @@ public final class Spotify {
 		thread = new Thread(() -> {
 			while (true) {
 				try {
-					if (System.currentTimeMillis() - lastUsed < 5000) read();
+					if (System.currentTimeMillis() - lastUsed < 5000) {
+						read();
+						startTimeline();
+					} else {
+						stopTimeline();
+					}
 					Thread.sleep(1500);
 				} catch (InterruptedException e) {
 					return;

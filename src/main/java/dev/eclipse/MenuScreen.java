@@ -23,6 +23,7 @@ public class MenuScreen extends Screen {
 	private static Module.Category category = Module.Category.HUD;
 	private final float[] switches = new float[Module.values().length];
 	private long opened = System.currentTimeMillis();
+	private final long born = System.currentTimeMillis();
 	private String search = "";
 	private double scroll;
 	private int px, py, pw, ph;
@@ -116,15 +117,23 @@ public class MenuScreen extends Screen {
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 		int accent = Settings.accent() & 0xFFFFFF;
 		g.fill(0, 0, width, height, 0x90050310);
+		Anim.push(g, width, height, born);
 		Draw.round(g, px - 3, py - 3, pw + 6, ph + 6, 17, 0x28000000 | accent);
 		Draw.round(g, px - 1, py - 1, pw + 2, ph + 2, 15, 0x90000000 | accent);
 		Draw.round(g, px, py, pw, ph, 14, 0xFC0E0B19);
 		Draw.round(g, px + 5, py + HEADER, SIDEBAR - 8, ph - HEADER - 5, 10, 0xFF16122A);
 		g.fillGradient(px + 14, py + HEADER - 3, px + pw / 2, py + HEADER - 2, 0x70000000 | accent, 0x70000000 | accent);
+		Anim.pop(g);
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+		Anim.push(g, width, height, born);
+		content(g, mouseX, mouseY, partialTick);
+		Anim.pop(g);
+	}
+
+	private void content(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 		super.render(g, mouseX, mouseY, partialTick);
 		int accent = Settings.accent();
 
@@ -133,7 +142,7 @@ public class MenuScreen extends Screen {
 		String version = FabricLoader.getInstance().getModContainer("eclipse")
 				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
 		long enabled = java.util.Arrays.stream(Module.values()).filter(m -> m.enabled).count();
-		Draw.text(g, "v" + version + "  ·  włączone: " + enabled, px + 44, py + 23, MUTED);
+		Draw.text(g, "v" + version + "  ·  włączone: " + enabled + "  ·  PPM: dostosuj", px + 44, py + 23, MUTED);
 
 		int i = 0;
 		for (Module.Category c : Module.Category.values()) {
@@ -259,7 +268,8 @@ public class MenuScreen extends Screen {
 		double z1 = z * Math.cos(yaw) - x * Math.sin(yaw);
 		double y1 = y * Math.cos(pitch) - z1 * Math.sin(pitch);
 		double z2 = z1 * Math.cos(pitch) + y * Math.sin(pitch);
-		double perspective = 2.8 / (3.8 - z2);
+		// The sphere bursts out from its centre when the menu opens.
+		double perspective = 2.8 / (3.8 - z2) * Anim.progress(born);
 		return new Node(m, (float) (centreX() + x1 * radius() * perspective * 1.15),
 				(float) (centreY() + y1 * radius() * perspective * 1.15), (float) z2);
 	}
@@ -305,7 +315,7 @@ public class MenuScreen extends Screen {
 			float decay = (float) Math.exp(-2.5 * seconds);
 			spin *= decay;
 			tilt *= decay;
-			if (hovered == null) yaw += 0.18F * seconds;
+			if (hovered == null) yaw += (0.18F + 5 * (1 - Anim.progress(born))) * seconds;
 			else {
 				spin = 0;
 				tilt = 0;
@@ -328,7 +338,7 @@ public class MenuScreen extends Screen {
 		for (Node node : nodes) {
 			Module m = node.module();
 			float front = (node.depth() + 1) / 2;
-			float size = chip(node) * (m == hovered ? 1.2F : 1);
+			float size = chip(node) * (nodes.size() > 24 ? 0.8F : 1) * (m == hovered ? 1.25F : 1);
 			int alpha = (int) (70 + 185 * front);
 			float x = node.x() - size / 2;
 			float y = node.y() - size / 2;
@@ -377,6 +387,10 @@ public class MenuScreen extends Screen {
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
 		if (!dragging) return super.mouseReleased(event);
+		if (event.button() == 1) {
+			dragging = false;
+			return true;
+		}
 		dragging = false;
 		// A click without a drag toggles the icon under the mouse.
 		if (dragged < 4) {
@@ -391,9 +405,10 @@ public class MenuScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (super.mouseClicked(event, doubleClick)) return true;
-		if (event.button() != 0) return false;
 		double mx = event.x();
 		double my = event.y();
+		if (event.button() == 1) return customise(mx, my);
+		if (event.button() != 0) return false;
 
 		int i = 0;
 		for (Module.Category c : Module.Category.values()) {
@@ -444,6 +459,32 @@ public class MenuScreen extends Screen {
 			return true;
 		}
 		return false;
+	}
+
+	/** Right click on a module opens its own options. */
+	private boolean customise(double mx, double my) {
+		if (settingsView()) {
+			for (int n = 0; n < Settings.values().length; n++) {
+				if (!Draw.inside(mx, my, cardX(n), cardY(n), cardW(), CARD)) continue;
+				if (!Draw.inside(mx, my, areaX(), areaY(), areaW(), areaH())) return false;
+				Settings.values()[n].previous();
+				return true;
+			}
+			return false;
+		}
+		if (!Draw.inside(mx, my, areaX(), areaY(), areaW(), areaH())) return false;
+		Module target = null;
+		if (sphereView()) {
+			target = my < areaY() + areaH() - 36 ? nodeAt(mx, my) : focused;
+		} else {
+			List<Module> shown = modules();
+			for (int n = 0; n < shown.size(); n++) {
+				if (Draw.inside(mx, my, cardX(n), cardY(n), cardW(), CARD)) target = shown.get(n);
+			}
+		}
+		if (target == null) return false;
+		minecraft.setScreen(new ModuleScreen(this, target));
+		return true;
 	}
 
 	@Override

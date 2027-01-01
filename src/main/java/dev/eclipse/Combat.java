@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class Combat {
 	public static double reach = -1;
 	public static int combo;
-	private static long lastHit;
+	public static long lastHit;
 	private static int lastHurtTime;
 	private static int appliedColor = 0xFF0000;
 

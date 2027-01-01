@@ -9,7 +9,20 @@ public enum Settings {
 	ZOOM("Siła zoomu", 1, "2x", "4x", "6x", "10x"),
 	CROSSHAIR("Kształt celownika", 0, "Krzyż", "Kropka", "Krąg"),
 	SKY("Styl nieba", 1, "Gradient", "Galaktyka", "Zorza", "Zaćmienie"),
-	HIT("Kolor trafienia", 0, "Zwykły", "Akcent", "Biały", "Zielony", "Niebieski");
+	HIT("Kolor trafienia", 0, "Zwykły", "Akcent", "Biały", "Zielony", "Niebieski"),
+	MENU_ANIMATION("Animacja otwierania", 0, "Powiększenie", "Wysunięcie", "Brak"),
+	ANIMATION_SPEED("Szybkość animacji", 1, "Wolna", "Normalna", "Szybka"),
+	CROSS_SIZE("Celownik: długość", 1, "Krótki", "Średni", "Długi", "Ogromny"),
+	CROSS_GAP("Celownik: przerwa", 2, "0", "1", "2", "3", "5"),
+	CROSS_THICK("Celownik: grubość", 0, "1", "2", "3"),
+	CROSS_COLOR("Celownik: kolor", 0, "Akcent", "Biały", "Zielony", "Czerwony", "Żółty"),
+	SECONDS("Sekundy na zegarze", 1, "Tak", "Nie"),
+	COORDS_LINES("Układ koordynatów", 0, "Jedna linia", "Trzy linie"),
+	KEYS_MOUSE("Keystrokes: mysz", 0, "Tak", "Nie"),
+	KEYS_SPACE("Keystrokes: spacja", 0, "Tak", "Nie"),
+	SPOTIFY_BAR("Postęp utworu", 0, "Pasek i czas", "Sam pasek", "Brak"),
+	SPOTIFY_WIDTH("Szerokość Spotify", 1, "Wąski", "Średni", "Szeroki"),
+	FIRE("Wysokość ognia", 1, "Trochę niżej", "Nisko", "Bardzo nisko");
 
 	/** Used when the accent is set to "Własny". */
 	public static int custom = 0xFF9B6BFF;
@@ -36,6 +49,10 @@ public enum Settings {
 
 	public void next() {
 		index = (index + 1) % values.length;
+	}
+
+	public void previous() {
+		index = (index + values.length - 1) % values.length;
 	}
 
 	public static int accent() {
