@@ -49,6 +49,10 @@ public class ModuleScreen extends Screen {
 				else s.previous();
 			}));
 		}
+		if (module == Module.ITEM_POSITION) {
+			rows.add(new Row("Suwaki", () -> "Otwórz",
+					step -> minecraft.setScreen(new PositionScreen(this))));
+		}
 		if (module.hud) {
 			rows.add(new Row("Pozycja", () -> "Resetuj", step -> module.resetPosition()));
 		}
@@ -66,6 +70,10 @@ public class ModuleScreen extends Screen {
 			case CUSTOM_SKY -> new Settings[] {Settings.SKY};
 			case LOW_FIRE -> new Settings[] {Settings.FIRE};
 			case MENU, SCREEN_ANIMATION, HUD_ANIMATION -> new Settings[] {Settings.MENU_ANIMATION, Settings.ANIMATION_SPEED};
+			case CAPE -> new Settings[] {Settings.CAPE_STYLE};
+			case PARTICLES -> new Settings[] {Settings.PARTICLE_STYLE};
+			case SWORD_SKIN -> new Settings[] {Settings.SWORD_STYLE};
+			case ITEM_POSITION -> new Settings[] {Settings.POSITION_TARGET};
 			default -> new Settings[0];
 		};
 	}

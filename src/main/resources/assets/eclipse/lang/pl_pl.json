@@ -71,5 +71,10 @@
 	"key.eclipse.toggle.hunger_warning": "Przełącz: Alarm głodu",
 	"key.eclipse.toggle.full_inventory": "Przełącz: Pełny ekwipunek",
 	"key.eclipse.toggle.break_reminder": "Przełącz: Przypomnienie o przerwie",
-	"key.eclipse.stopwatch": "Stoper: start / stop / reset"
+	"key.eclipse.stopwatch": "Stoper: start / stop / reset",
+	"key.eclipse.toggle.inventory_button": "Przełącz: Przycisk w ekwipunku",
+	"key.eclipse.toggle.cape": "Przełącz: Pelerynka",
+	"key.eclipse.toggle.particles": "Przełącz: Cząsteczki",
+	"key.eclipse.toggle.sword_skin": "Przełącz: Skin miecza",
+	"key.eclipse.toggle.item_position": "Przełącz: Pozycja miecza"
 }

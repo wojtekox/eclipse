@@ -41,14 +41,21 @@ public final class Hud {
 	public static void renderAll(GuiGraphics g) {
 		Minecraft mc = Minecraft.getInstance();
 		Clicks.update(mc);
-		if (mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
+		if (mc.player == null || mc.options.hideGui || mc.debugEntries.isOverlayVisible()) return;
 		if (mc.screen instanceof HudEditorScreen) return; // the editor draws them itself
 		for (Module m : Module.values()) {
 			if (!m.hud) continue;
 			if (!m.enabled) APPEARED[m.ordinal()] = 0;
-			else render(g, m);
+			else if (m != Module.ARMOR || wearsArmor(mc.player)) render(g, m);
 		}
 		if (Module.HIT_MARKER.enabled) hitMarker(g);
+	}
+
+	private static boolean wearsArmor(LocalPlayer player) {
+		for (EquipmentSlot slot : ARMOR) {
+			if (!player.getItemBySlot(slot).isEmpty()) return true;
+		}
+		return false;
 	}
 
 	/** Saved position, clamped so that nothing ends up outside the screen. */

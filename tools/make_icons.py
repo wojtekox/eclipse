@@ -94,6 +94,11 @@ ICONS = {
     "HEALTH_WARNING": lambda d: (heart(d), line(d, (12, 8), (12, 13), w=2.4) , dot(d, 12, 16.5, 1.4, CLEAR)),
     "HUNGER_WARNING": lambda d: (line(d, (7, 3), (7, 21)), line(d, (4, 3), (4, 9), (10, 9), (10, 3)), line(d, (17, 3), (17, 21)), arc(d, 17, 9, 3.5, 90, 270)),
     "FULL_INVENTORY": lambda d: (rect(d, 3, 7, 21, 21), arc(d, 12, 7, 4, 180, 360), dot(d, 12, 14, 3)),
+    "INVENTORY_BUTTON": lambda d: (rect(d, 3, 3, 21, 21, 3), ring(d, 12, 12, 5), dot(d, 13, 13, 3.4)),
+    "CAPE": lambda d: (poly(d, (8, 3), (16, 3), (20, 21), (12, 18), (4, 21)),),
+    "PARTICLES": lambda d: (dot(d, 6, 7, 2.5), dot(d, 16, 5, 1.6), dot(d, 13, 12, 3.2), dot(d, 5, 18, 1.8), dot(d, 19, 17, 2.6)),
+    "SWORD_SKIN": lambda d: (line(d, (9, 15), (20, 4), w=3.4), line(d, (5, 13), (11, 19), w=2.4), line(d, (8, 16), (4, 20), w=2.4)),
+    "ITEM_POSITION": lambda d: (line(d, (12, 3), (12, 21)), line(d, (3, 12), (21, 12)), line(d, (9, 6), (12, 3), (15, 6)), line(d, (9, 18), (12, 21), (15, 18)), line(d, (6, 9), (3, 12), (6, 15)), line(d, (18, 9), (21, 12), (18, 15))),
     "BREAK_REMINDER": lambda d: (rect(d, 4, 10, 16, 20, 3), arc(d, 16, 14, 3.5, 270, 450), line(d, (8, 3), (8, 6)), line(d, (12, 3), (12, 6))),
 }
 

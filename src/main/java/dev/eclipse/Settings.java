@@ -22,7 +22,11 @@ public enum Settings {
 	KEYS_SPACE("Keystrokes: spacja", 0, "Tak", "Nie"),
 	SPOTIFY_BAR("Postęp utworu", 0, "Pasek i czas", "Sam pasek", "Brak"),
 	SPOTIFY_WIDTH("Szerokość Spotify", 1, "Wąski", "Średni", "Szeroki"),
-	FIRE("Wysokość ognia", 1, "Trochę niżej", "Nisko", "Bardzo nisko");
+	FIRE("Wysokość ognia", 1, "Trochę niżej", "Nisko", "Bardzo nisko"),
+	CAPE_STYLE("Wzór pelerynki", 0, "Zaćmienie", "Galaktyka", "Zorza", "Płomień"),
+	PARTICLE_STYLE("Rodzaj cząsteczek", 0, "Gwiazdki", "Aureola", "Płomienie", "Serca", "Portal"),
+	SWORD_STYLE("Wzór miecza", 0, "Zaćmienie", "Ametyst", "Ogień", "Lód"),
+	POSITION_TARGET("Przesuwaj", 0, "Tylko miecz", "Wszystko w ręce");
 
 	/** Used when the accent is set to "Własny". */
 	public static int custom = 0xFF9B6BFF;

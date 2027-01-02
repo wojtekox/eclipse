@@ -51,6 +51,12 @@ public final class Config {
 				if (settings.has(s.name())) s.index = Math.floorMod(settings.get(s.name()).getAsInt(), s.values.length);
 			}
 		}
+		var position = root.getAsJsonArray("position");
+		if (position != null) {
+			for (int i = 0; i < Math.min(position.size(), Cosmetics.POSITION.length); i++) {
+				Cosmetics.POSITION[i] = position.get(i).getAsInt();
+			}
+		}
 		if (root.has("custom")) Settings.custom = 0xFF000000 | root.get("custom").getAsInt();
 	}
 
@@ -74,6 +80,9 @@ public final class Config {
 		JsonObject settings = new JsonObject();
 		for (Settings s : Settings.values()) settings.addProperty(s.name(), s.index);
 		root.add("settings", settings);
+		var position = new com.google.gson.JsonArray();
+		for (int value : Cosmetics.POSITION) position.add(value);
+		root.add("position", position);
 		root.addProperty("custom", Settings.custom);
 		return root;
 	}

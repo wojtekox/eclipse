@@ -13,6 +13,11 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
@@ -82,9 +87,16 @@ public class EclipseClient implements ClientModInitializer {
 				if (mc.screen == null) mc.setScreen(new MenuScreen());
 			}
 			Features.tick(mc);
+			Cosmetics.tick(mc);
 			if (Module.MENU.enabled && !EclipseTitleScreen.classic && mc.screen != null
 					&& mc.screen.getClass() == TitleScreen.class) {
 				mc.setScreen(new EclipseTitleScreen());
+			}
+		});
+
+		ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+			if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen) {
+				Screens.getButtons(screen).add(new InventoryButton((AbstractContainerScreen<?>) screen));
 			}
 		});
 

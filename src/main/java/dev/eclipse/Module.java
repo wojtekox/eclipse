@@ -69,6 +69,13 @@ public enum Module {
 	HIT_MARKER(Category.VISUAL, "Znacznik trafienia", "Krzyżyk po udanym ciosie", false),
 	SCREEN_ANIMATION(Category.VISUAL, "Animacje ekranów", "Płynne otwieranie ekwipunku i skrzyń", true),
 	HUD_ANIMATION(Category.VISUAL, "Animacje HUD", "Elementy wyskakują przy włączaniu", true),
+	INVENTORY_BUTTON(Category.VISUAL, "Przycisk w ekwipunku", "Otwiera menu Eclipse z ekwipunku", true),
+
+	// Cosmetics, visible only to you
+	CAPE(Category.COSMETICS, "Pelerynka", "Widzisz ją tylko Ty (F5)", false),
+	PARTICLES(Category.COSMETICS, "Cząsteczki", "Efekty wokół postaci, tylko u Ciebie", false),
+	SWORD_SKIN(Category.COSMETICS, "Skin miecza", "Nowy wygląd mieczy, tylko u Ciebie", false),
+	ITEM_POSITION(Category.COSMETICS, "Pozycja miecza", "Ustaw miecz w ręce, jak chcesz", false),
 
 	// Utility
 	SPRINT(Category.UTILITY, "Toggle Sprint", "Automatyczny sprint", false),
@@ -80,7 +87,7 @@ public enum Module {
 	BREAK_REMINDER(Category.UTILITY, "Przypomnienie o przerwie", "Co godzinę gry", false);
 
 	public enum Category {
-		HUD("HUD"), VISUAL("Wygląd"), UTILITY("Wygoda"), SETTINGS("Ustawienia");
+		HUD("HUD"), VISUAL("Wygląd"), COSMETICS("Kosmetyki"), UTILITY("Wygoda"), SETTINGS("Ustawienia");
 
 		public final String label;
 

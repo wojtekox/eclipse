@@ -15,7 +15,11 @@
 		"GuiGraphicsMixin",
 		"SkyRendererMixin",
 		"ScreenEffectMixin",
-		"ScreenAnimationMixin"
+		"ScreenAnimationMixin",
+		"ContainerScreenAccessor",
+		"CapeMixin",
+		"SwordSkinMixin",
+		"HeldItemMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
