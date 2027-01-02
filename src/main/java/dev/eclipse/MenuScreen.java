@@ -156,7 +156,7 @@ public class MenuScreen extends Screen {
 		sideButton(g, mouseX, mouseY, py + ph - 56, "Modrinth");
 		sideButton(g, mouseX, mouseY, py + ph - 31, "Edytuj HUD");
 
-		if (!settingsView()) viewButton(g, mouseX, mouseY);
+		if (!settingsView() && category != Module.Category.COSMETICS) viewButton(g, mouseX, mouseY);
 		if (sphereView()) {
 			drawSphere(g, mouseX, mouseY);
 			if (count() == 0) Draw.centered(g, "Nic nie znaleziono", areaX() + areaW() / 2, areaY() + 20, MUTED);
@@ -244,7 +244,7 @@ public class MenuScreen extends Screen {
 	private Module focused;
 
 	private boolean sphereView() {
-		return sphere && !settingsView();
+		return sphere && !settingsView() && !(search.isBlank() && category == Module.Category.COSMETICS);
 	}
 
 	private record Node(Module module, float x, float y, float depth) {
@@ -395,7 +395,7 @@ public class MenuScreen extends Screen {
 		// A click without a drag toggles the icon under the mouse.
 		if (dragged < 4) {
 			Module m = nodeAt(event.x(), event.y());
-			if (m != null) m.enabled = !m.enabled;
+			if (m != null) activate(m);
 		}
 		return true;
 	}
@@ -429,7 +429,7 @@ public class MenuScreen extends Screen {
 			minecraft.setScreen(new HudEditorScreen());
 			return true;
 		}
-		if (!settingsView() && Draw.inside(mx, my, px + pw - 196, py + 11, 52, 18)) {
+		if (!settingsView() && category != Module.Category.COSMETICS && Draw.inside(mx, my, px + pw - 196, py + 11, 52, 18)) {
 			sphere = !sphere;
 			scroll = 0;
 			return true;
@@ -442,15 +442,14 @@ public class MenuScreen extends Screen {
 				spin = 0;
 				tilt = 0;
 			} else if (focused != null) {
-				focused.enabled = !focused.enabled;
+				activate(focused);
 			}
 			return true;
 		}
 		for (int n = 0; n < count(); n++) {
 			if (!Draw.inside(mx, my, cardX(n), cardY(n), cardW(), CARD)) continue;
 			if (!settingsView()) {
-				Module m = modules().get(n);
-				m.enabled = !m.enabled;
+				activate(modules().get(n));
 			} else if (n < Settings.values().length) {
 				Settings.values()[n].next();
 			} else {
@@ -459,6 +458,13 @@ public class MenuScreen extends Screen {
 			return true;
 		}
 		return false;
+	}
+
+	/** Left click: cosmetics open their picker, everything else is switched. */
+	private void activate(Module m) {
+		if (PickerScreen.handles(m)) minecraft.setScreen(new PickerScreen(this, m));
+		else if (m == Module.ITEM_POSITION) minecraft.setScreen(new PositionScreen(this));
+		else m.enabled = !m.enabled;
 	}
 
 	/** Right click on a module opens its own options. */
@@ -483,7 +489,7 @@ public class MenuScreen extends Screen {
 			}
 		}
 		if (target == null) return false;
-		minecraft.setScreen(new ModuleScreen(this, target));
+		minecraft.setScreen(PickerScreen.handles(target) ? new PickerScreen(this, target) : new ModuleScreen(this, target));
 		return true;
 	}
 

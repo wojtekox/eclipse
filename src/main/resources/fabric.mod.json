@@ -6,8 +6,17 @@
 	"icon": "assets/eclipse/icon.png",
 	"description": "Client-side HUD, zoom, fullbright and toggle sprint.",
 	"environment": "client",
-	"entrypoints": { "client": ["dev.eclipse.EclipseClient"] },
-	"mixins": ["eclipse.mixins.json"],
+	"entrypoints": {
+		"client": [
+			"dev.eclipse.EclipseClient"
+		],
+		"fabric-client-gametest": [
+			"dev.eclipse.ProbeTest"
+		]
+	},
+	"mixins": [
+		"eclipse.mixins.json"
+	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~1.21.11",

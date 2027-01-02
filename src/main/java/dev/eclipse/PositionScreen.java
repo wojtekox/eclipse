@@ -37,6 +37,8 @@ public class PositionScreen extends Screen {
 		super.render(g, mouseX, mouseY, partialTick);
 		int y = top();
 		Draw.text(g, "Pozycja miecza", 16, y + 8, 0xFFF4F1FF);
+		Draw.round(g, W - 30, y + 4, 30, 16, 7, Module.ITEM_POSITION.enabled ? Settings.accent() : 0xFF262040);
+		Draw.centered(g, Module.ITEM_POSITION.enabled ? "WŁ" : "WYŁ", W - 15, y + 8, 0xFFFFFFFF);
 		for (int i = 0; i < NAMES.length; i++) {
 			int row = y + 24 + i * ROW;
 			String value = String.valueOf(Cosmetics.POSITION[i]);
@@ -63,6 +65,10 @@ public class PositionScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		int y = top();
+		if (Draw.inside(event.x(), event.y(), W - 30, y + 4, 30, 16)) {
+			Module.ITEM_POSITION.enabled = !Module.ITEM_POSITION.enabled;
+			return true;
+		}
 		for (int i = 0; i < NAMES.length; i++) {
 			if (Draw.inside(event.x(), event.y(), 12, y + 32 + i * ROW, W - 12, 14)) {
 				dragged = i;
